@@ -1,6 +1,7 @@
 import { isObject } from '../shared/functions.ts';
 import type {
   Location,
+  ReportWeather,
   ResponseLocation,
   ResponseWeather,
   SearchParameters,
@@ -58,7 +59,7 @@ async function findLocation(city: string, signal: AbortSignal) {
   return location as Location;
 }
 
-async function findWeather(location: Location, units: Units, signal: AbortSignal) {
+export async function findWeather(location: Location, units: Units, signal: AbortSignal) {
   const data = await fetchJson<ResponseWeather>(
     FORECAST_URL,
     {
@@ -69,6 +70,7 @@ async function findWeather(location: Location, units: Units, signal: AbortSignal
       temperature_unit: ConstantUnits[units].temperature_unit,
       wind_speed_unit: ConstantUnits[units].wind_speed_unit,
       precipitation_unit: ConstantUnits[units].precipitation_unit,
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
     },
     signal,
   );
@@ -76,8 +78,11 @@ async function findWeather(location: Location, units: Units, signal: AbortSignal
   return data;
 }
 
-export async function fetchWeather({ city, units }: SearchParameters, signal: AbortSignal) {
+export async function fetchWeather(
+  { city, units }: SearchParameters,
+  signal: AbortSignal,
+): Promise<ReportWeather> {
   const location = await findLocation(city, signal);
   const weather = await findWeather(location, units, signal);
-  return { location, weather };
+  return { location, weather, units };
 }
