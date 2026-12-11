@@ -61,3 +61,35 @@
 - **Decision & justification:** Permanently suppress the rule in all three components — "I don't think there is a need to split this component further" (student's words about `SearchBar`, translated from Russian; the student applied the decision to all three).
 - **Concepts explained:** None this step.
 - **TODO:** Weather requests in `Layout` currently start in the submit handler, while Feature 6 asks for `useEffect` with cleanup. Whether that logic stays inline or becomes a custom hook is a separate decision, not yet made.
+
+## 2026-12-11 — Restore the smoke test
+
+- **Did:** Found that `git push` was blocked by the pre-push hook: `pnpm test` fails when there are no test files. The student reverted commit `44232bf`, which had deleted `src/App.test.tsx`; the test passes and the branch is pushed.
+- **Options considered:** Write a first small test, restore the deleted one, let Vitest pass without tests (`passWithNoTests`), or skip the hook once (`--no-verify`); considered urgency, whether the hook keeps checking anything, and usefulness for Feature 8. Reading: `docs/README.md` → Vitest / RTL links.
+- **Decision & justification:** Restored the deleted test — "I simply forgot that it is a necessary placeholder" (student's words, translated from Russian).
+- **Concepts explained:** `git revert` vs `git reset`; the student explained back that revert undoes a commit with a new commit, while reset moves the branch pointer and changes history, which matters once the branch is published and others may use it.
+- **TODO:** Add behavior tests for Feature 8; the smoke test only checks the heading.
+
+## 2026-12-11 — State tool for saved locations
+
+- **Did:** The student had already written `savedLocationsReducer` and the `useSavedLocations` hook; this entry records the choice and its reason.
+- **Options considered:** `useState` or `useReducer`; considered how add / remove / refetch stay consistent, how each item's fetch lifecycle is expressed, and how the update logic can be tested in isolation. Reading: `docs/hooks.md` → _Advanced Hooks_ (`useReducer`).
+- **Decision & justification:** Chose `useReducer` — "`useState` by itself does not set a single place for handling events, so the logic ends up scattered; `useReducer` makes state transitions easier to follow and lets updates be tested in isolation. It is justified because I have five event types, async requests, several possible states per item (success, loading, error) and independent updates of single list items" (student's words, translated from Russian).
+- **Concepts explained:** With `useState` the handler computes the next state; with `useReducer` it dispatches an event and a separate pure function computes the next state. A reducer does not run async work itself.
+- **TODO:** Align `SavedLocation` and `Status` with the shape fixed in Feature 4; move requests to `useEffect` with cleanup (Feature 6); make the reducer reachable from tests; record why the logic was extracted into `useSavedLocations`.
+
+## 2026-12-11 — `SavedLocation` shape
+
+- **Did:** Compared the stored `SavedLocation` type with Feature 4 and found that it differs: it keeps the full API `location` and `weather` objects, and `Status` has an extra `'empty'` value. No code was changed.
+- **Options considered:** The student considered the shape open to change; pointed to `docs/TASK.md` (decision points and Feature 4), where it is fixed. What stays open is where the API response is mapped to this shape.
+- **Decision & justification:** Deferred by student — no date given; suggested revisiting before persistence (Feature 5), since the stored data depends on this shape.
+- **Concepts explained:** API response types and the stored item type can be separate, with a mapping step between them.
+- **TODO:** List missing, extra and differently typed fields, then align the type with Feature 4.
+
+## 2026-12-11 — Custom hook boundaries
+
+- **Did:** Reviewed which logic lives in a custom hook and which stays inline. No code was changed.
+- **Options considered:** Extract into a custom hook or keep inline; considered reuse, testability, one clear task, hiding details, and the cost of an extra file. Reading: `docs/hooks.md` → _Custom Hooks_.
+- **Decision & justification:** `useSavedLocations` stays a custom hook — "It is named after what it does. It encapsulates key logic, so I want to test it separately from the markup later. The hook turned out fairly large, so the component is much easier to read with it extracted" (student's words, translated from Russian). Search request in `Layout`: Deferred by student — revisit once it runs through `useEffect`.
+- **Concepts explained:** A custom hook shares stateful logic, not state: each call gets its own state. A function that calls no hooks is a plain function.
+- **TODO:** Move the search request to `useEffect` with cleanup (Feature 6), then decide whether to extract it.
