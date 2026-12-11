@@ -3,11 +3,16 @@ import WeatherCard from '../components/weather-card/weather-card.tsx';
 import { useRef, useState } from 'react';
 import type { RequestState, SearchParameters } from '../types/types.ts';
 import { fetchWeather } from '../api/api.ts';
+import SavedLocations from '../components/saved-locations/saved-locations.tsx';
+import { getErrorMessage, getSavedLocationId } from '../shared/functions.ts';
+import useSavedLocations from '../hooks/useSavedLocations.ts';
 
 // oxlint-disable-next-line max-lines-per-function
 export default function Layout() {
   const [request, setRequest] = useState<RequestState>({ status: 'idle' });
   const activeRequest = useRef<AbortController | null>(null);
+
+  const { locations, add, remove, refetch } = useSavedLocations();
 
   async function handleSearch(search: SearchParameters) {
     activeRequest.current?.abort();
@@ -23,7 +28,7 @@ export default function Layout() {
       if (controller.signal.aborted) return;
       setRequest({
         status: 'error',
-        message: error instanceof Error ? error.message : 'Something went wrong. Please try again.',
+        message: getErrorMessage(error),
       });
     }
   }
@@ -58,8 +63,16 @@ export default function Layout() {
             </p>
           )}
 
-          {request.status === 'success' && <WeatherCard report={request.report} />}
+          {request.status === 'success' && (
+            <WeatherCard
+              report={request.report}
+              onSave={add}
+              isSaved={locations.some(({ id }) => id === getSavedLocationId(request.report))}
+            />
+          )}
         </div>
+
+        <SavedLocations locations={locations} onRefetch={refetch} onRemove={remove} />
       </main>
     </div>
   );
