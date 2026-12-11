@@ -71,15 +71,19 @@ export interface ResponseWeather {
 export interface ReportWeather {
   location: Location;
   weather: ResponseWeather;
+  units: Units;
 }
 
-export interface SavedLocation {
+export interface SavedLocation extends ReportWeather {
   id: string;
   name: string;
-  latitude: number;
-  longitude: number;
-  units: Units;
-  weather?: { tempC: number; code: number; fetchedAt: number };
   status: Status;
   error?: string;
 }
+
+export type SavedLocationsAction =
+  | { type: 'added'; location: SavedLocation }
+  | { type: 'removed'; id: string }
+  | { type: 'fetchStarted'; id: string }
+  | { type: 'fetchSucceeded'; id: string; weather: NonNullable<SavedLocation['weather']> }
+  | { type: 'fetchFailed'; id: string; error: string };
