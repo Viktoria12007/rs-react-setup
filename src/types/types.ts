@@ -1,3 +1,14 @@
+export interface SearchParameters {
+  city: string;
+  units: Units;
+}
+
+export type RequestState =
+  | { status: 'idle' }
+  | { status: 'loading'; city: string }
+  | { status: 'success'; report: ReportWeather }
+  | { status: 'error'; message: string };
+
 export type Units = 'metric' | 'imperial';
 export type Status = 'idle' | 'loading' | 'success' | 'error' | 'empty';
 
@@ -27,7 +38,7 @@ export interface Location {
   admin4: string;
 }
 
-export interface Weather {
+export interface ResponseWeather {
   latitude: number;
   longitude: number;
   generationtime_ms: number;
@@ -42,6 +53,8 @@ export interface Weather {
     relative_humidity_2m: string;
     weather_code: string;
     wind_speed_10m: string;
+    apparent_temperature: string;
+    precipitation: string;
   };
   current: {
     time: string;
@@ -51,7 +64,13 @@ export interface Weather {
     weather_code: number;
     wind_speed_10m: number;
     precipitation: number;
+    apparent_temperature: number;
   };
+}
+
+export interface ReportWeather {
+  location: Location;
+  weather: ResponseWeather;
 }
 
 export interface SavedLocation {
