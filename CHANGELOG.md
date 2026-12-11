@@ -53,3 +53,11 @@
 - **Concepts explained:** `max-lines-per-function` measures the complete function body, including JSX and control flow; refactoring should separate responsibilities rather than merely move lines around.
 - **TODO:** Student to choose a refactoring boundary, explain why, and then make the change.
 - **Skills used:** /debug-coach
+
+## 2026-12-11 — Function length lint rule
+
+- **Did:** Kept `oxlint-disable-next-line max-lines-per-function` in `SearchBar`, `WeatherCard` and `Layout`. This closes the open TODO from "SearchBar lint diagnosis"; since that entry, the request logic has moved from `SearchBar` to `Layout`.
+- **Options considered:** Split the component, extract logic into a custom hook, or suppress the rule; considered how many responsibilities each component has and what a split would give. Reading: `docs/hooks.md` → _Custom Hooks_.
+- **Decision & justification:** Permanently suppress the rule in all three components — "I don't think there is a need to split this component further" (student's words about `SearchBar`, translated from Russian; the student applied the decision to all three).
+- **Concepts explained:** None this step.
+- **TODO:** Weather requests in `Layout` currently start in the submit handler, while Feature 6 asks for `useEffect` with cleanup. Whether that logic stays inline or becomes a custom hook is a separate decision, not yet made.
