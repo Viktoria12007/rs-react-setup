@@ -101,3 +101,19 @@
 - **Decision & justification:** Generic hook — "it can be used in other places where it may be needed, and it is easier to test" (student's words, translated from Russian).
 - **Concepts explained:** localStorage is external storage, not React state, and does not trigger re-renders; two calls of the same hook create two independent states; `useRef` does not trigger a re-render; a function that calls no hooks is not a hook; generic type parameters link input and output types, but do not validate `JSON.parse` output at runtime.
 - **TODO:** Make the hook generic instead of `unknown` + `as` (student's next step); read storage once and keep the setter stable (lazy init / `useCallback`); decide what happens to a saved `'loading'` / `'error'` status after reload; handle invalid JSON in storage; fix the `setSateLocalStorage` typo.
+
+## 2026-12-12 — `useLocalStorage` owns the saved-locations state
+
+- **Did:** Made `useLocalStorage<T>` generic, with a lazy `useState` initializer (`readValue`) and an effect that writes the value to storage. `useSavedLocations` no longer uses `useReducer`: it takes `[locations, setLocations]` from `useLocalStorage` and its `dispatch` calls `savedLocationsReducer` through a functional update. In between, a version that dropped the state → storage sync stopped saving new data; this version fixes that.
+- **Options considered:** (a) the hook owns the state, or (b) the hook only syncs: it reads the initial value and writes a value owned elsewhere (the reducer). Considered the single source of truth, fit with the earlier `useReducer` choice, reuse, and testability. Reading: `docs/hooks.md` → _Custom Hooks_, _Advanced Hooks_ (`useReducer`).
+- **Decision & justification:** Chose (a) — "a hook is a hook because it works with state, otherwise it is a plain function". Dropped `useReducer` (revises the 2026-12-11 "State tool for saved locations" decision) — "`useReducer` kept its own state, and I need a single source of truth coming from `useLocalStorage`; I kept the advantage of the previous decision, `savedLocationsReducer` as a pure function, and the transition logic did not change" (student's words, translated from Russian).
+- **Concepts explained:** Lazy state initialization; `useState` setters are stable between renders; a functional update computes the next state from the previous one, not from a closure; `JSON.parse` returns `any`, which spreads through type inference (`any | T` becomes `any`).
+- **TODO:** Fix the `any` from `readValue` (`tsc` fails at `src/layouts/layout.tsx:70`); decide whether write errors in `catch {}` are logged or ignored on purpose; decide what happens to a saved `'loading'` / `'error'` status after reload; run `pnpm format`.
+
+## 2026-12-12 — `readValue` return type
+
+- **Did:** The student added the `: T` return type to `readValue`; `locations` is now `SavedLocation[]`, the manual `previous` annotation in `dispatch` was removed, and `tsc`, `pnpm lint` and `pnpm test` pass.
+- **Options considered:** Annotate the return type of `readValue`, or pass the type parameter to `useState`.
+- **Decision & justification:** Annotated the `readValue` return type; no justification given, which is acceptable for a type fix with no design trade-off.
+- **Concepts explained:** None new this step.
+- **TODO:** Run `pnpm format` (`useLocalStorage.ts`, `useSavedLocations.ts`); decide whether write errors in `catch {}` are logged or ignored on purpose; decide what happens to a saved `'loading'` / `'error'` status after reload.
