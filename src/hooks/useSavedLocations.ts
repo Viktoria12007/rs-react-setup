@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useRef } from 'react';
+import { useRef } from 'react';
 import type { ReportWeather, SavedLocation, SavedLocationsAction } from '../types/types.ts';
 import { findWeather } from '../api/api.ts';
 import { getErrorMessage, getSavedLocationId } from '../shared/functions.ts';
@@ -40,18 +40,17 @@ function savedLocationsReducer(state: SavedLocation[], action: SavedLocationsAct
   }
 }
 
-// oxlint-disable-next-line max-lines-per-function
 export default function useSavedLocations() {
-  const [stateLocalStorage, setStateLocalStorage] = useLocalStorage<SavedLocation[]>(
+  const [locations, setLocations] = useLocalStorage<SavedLocation[]>(
     'weather-dashboard-locations',
     [],
   );
-  const [state, dispatch] = useReducer(savedLocationsReducer, stateLocalStorage);
-  const requests = useRef(new Map<string, AbortController>());
 
-  useEffect(() => {
-    setStateLocalStorage(state);
-  }, [state, setStateLocalStorage]);
+  function dispatch(action: SavedLocationsAction) {
+    setLocations((previous) => savedLocationsReducer(previous, action));
+  }
+
+  const requests = useRef(new Map<string, AbortController>());
 
   function add(report: ReportWeather) {
     dispatch({ type: 'added', location: createSavedLocation(report) });
@@ -77,9 +76,7 @@ export default function useSavedLocations() {
         savedLocation.units,
         controller.signal,
       );
-
       if (controller.signal.aborted) return;
-
       dispatch({
         type: 'fetchSucceeded',
         id,
@@ -87,10 +84,9 @@ export default function useSavedLocations() {
       });
     } catch (error) {
       if (controller.signal.aborted) return;
-
       dispatch({ type: 'fetchFailed', id, error: getErrorMessage(error) });
     }
   }
 
-  return { locations: state, add, remove, refetch };
+  return { locations, add, remove, refetch };
 }
