@@ -1,7 +1,8 @@
-import { useReducer, useRef } from 'react';
+import { useEffect, useReducer, useRef } from 'react';
 import type { ReportWeather, SavedLocation, SavedLocationsAction } from '../types/types.ts';
 import { findWeather } from '../api/api.ts';
 import { getErrorMessage, getSavedLocationId } from '../shared/functions.ts';
+import useLocalStorage from './useLocalStorage.ts';
 
 export function createSavedLocation(report: ReportWeather): SavedLocation {
   const { location } = report;
@@ -39,9 +40,18 @@ function savedLocationsReducer(state: SavedLocation[], action: SavedLocationsAct
   }
 }
 
+// oxlint-disable-next-line max-lines-per-function
 export default function useSavedLocations() {
-  const [state, dispatch] = useReducer(savedLocationsReducer, []);
+  const [stateLocalStorage, setStateLocalStorage] = useLocalStorage<SavedLocation[]>(
+    'weather-dashboard-locations',
+    [],
+  );
+  const [state, dispatch] = useReducer(savedLocationsReducer, stateLocalStorage);
   const requests = useRef(new Map<string, AbortController>());
+
+  useEffect(() => {
+    setStateLocalStorage(state);
+  }, [state, setStateLocalStorage]);
 
   function add(report: ReportWeather) {
     dispatch({ type: 'added', location: createSavedLocation(report) });
