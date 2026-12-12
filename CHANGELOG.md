@@ -93,3 +93,11 @@
 - **Decision & justification:** `useSavedLocations` stays a custom hook — "It is named after what it does. It encapsulates key logic, so I want to test it separately from the markup later. The hook turned out fairly large, so the component is much easier to read with it extracted" (student's words, translated from Russian). Search request in `Layout`: Deferred by student — revisit once it runs through `useEffect`.
 - **Concepts explained:** A custom hook shares stateful logic, not state: each call gets its own state. A function that calls no hooks is a plain function.
 - **TODO:** Move the search request to `useEffect` with cleanup (Feature 6), then decide whether to extract it.
+
+## 2026-12-12 — `useLocalStorage` boundary
+
+- **Did:** Reworked persistence: `useSavedLocations` now calls `useLocalStorage(key, initialState)` once, takes the reducer's initial state from it and writes `state` back in an effect; `Layout` reads `locations` from `useSavedLocations` only.
+- **Options considered:** A generic hook (key and value passed in) or a hook built only for saved locations; considered reuse, testability, and what the hook knows about the rest of the app. Reading: `docs/hooks.md` → _Custom Hooks_.
+- **Decision & justification:** Generic hook — "it can be used in other places where it may be needed, and it is easier to test" (student's words, translated from Russian).
+- **Concepts explained:** localStorage is external storage, not React state, and does not trigger re-renders; two calls of the same hook create two independent states; `useRef` does not trigger a re-render; a function that calls no hooks is not a hook; generic type parameters link input and output types, but do not validate `JSON.parse` output at runtime.
+- **TODO:** Make the hook generic instead of `unknown` + `as` (student's next step); read storage once and keep the setter stable (lazy init / `useCallback`); decide what happens to a saved `'loading'` / `'error'` status after reload; handle invalid JSON in storage; fix the `setSateLocalStorage` typo.
