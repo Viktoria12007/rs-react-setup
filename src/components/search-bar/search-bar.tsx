@@ -9,19 +9,15 @@ interface ISearchBarProps {
 export default function SearchBar({ onSearch }: ISearchBarProps) {
   const [city, setCity] = useState('');
   const [units, setUnits] = useState<Units>('metric');
-
   const trimmedCity = city.trim();
-
   function handleUnitsChange(event: ChangeEvent<HTMLSelectElement>) {
     setUnits(event.target.value === 'imperial' ? 'imperial' : 'metric');
   }
-
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     if (trimmedCity === '') return;
     onSearch({ city: trimmedCity, units });
   }
-
   return (
     <form className="flex flex-col gap-3 sm:flex-row sm:items-end" onSubmit={handleSubmit}>
       <div className="flex flex-1 flex-col gap-1">
@@ -38,7 +34,6 @@ export default function SearchBar({ onSearch }: ISearchBarProps) {
           onChange={(event) => setCity(event.target.value)}
         />
       </div>
-
       <div className="flex flex-col gap-1">
         <label className="text-sm text-slate-300" htmlFor="units">
           Units
@@ -53,7 +48,6 @@ export default function SearchBar({ onSearch }: ISearchBarProps) {
           <option value="imperial">Imperial (°F)</option>
         </select>
       </div>
-
       <button
         type="submit"
         className="h-11 rounded-lg bg-sky-700 px-5 font-medium hover:bg-sky-600 disabled:cursor-not-allowed disabled:opacity-50"
