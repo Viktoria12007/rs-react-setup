@@ -1,6 +1,9 @@
-import { useRef } from 'react';
-import type { ReportWeather, SavedLocation, SavedLocationsAction } from '../types/types.ts';
-import { findWeather } from '../api/api.ts';
+import type {
+  ReportWeather,
+  ResponseWeather,
+  SavedLocation,
+  SavedLocationsAction,
+} from '../types/types.ts';
 import { getErrorMessage, getSavedLocationId } from '../shared/functions.ts';
 import useLocalStorage from './useLocalStorage.ts';
 
@@ -50,43 +53,25 @@ export default function useSavedLocations() {
     setLocations((previous) => savedLocationsReducer(previous, action));
   }
 
-  const requests = useRef(new Map<string, AbortController>());
-
   function add(report: ReportWeather) {
     dispatch({ type: 'added', location: createSavedLocation(report) });
   }
 
   function remove(id: string) {
-    requests.current.get(id)?.abort();
-    requests.current.delete(id);
     dispatch({ type: 'removed', id });
   }
 
-  async function refetch(savedLocation: SavedLocation) {
-    const { id } = savedLocation;
-    requests.current.get(id)?.abort();
-
-    const controller = new AbortController();
-    requests.current.set(id, controller);
-
+  function refetch(id: string) {
     dispatch({ type: 'fetchStarted', id });
-    try {
-      const weather = await findWeather(
-        savedLocation.location,
-        savedLocation.units,
-        controller.signal,
-      );
-      if (controller.signal.aborted) return;
-      dispatch({
-        type: 'fetchSucceeded',
-        id,
-        weather,
-      });
-    } catch (error) {
-      if (controller.signal.aborted) return;
-      dispatch({ type: 'fetchFailed', id, error: getErrorMessage(error) });
-    }
   }
 
-  return { locations, add, remove, refetch };
+  function fetchSucceeded(id: string, weather: ResponseWeather) {
+    dispatch({ type: 'fetchSucceeded', id, weather });
+  }
+
+  function fetchFailed(id: string, error: string) {
+    dispatch({ type: 'fetchFailed', id, error: getErrorMessage(error) });
+  }
+
+  return { locations, add, remove, refetch, fetchSucceeded, fetchFailed };
 }
