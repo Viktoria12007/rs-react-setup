@@ -23,7 +23,7 @@ export default function useLocationWeather(
 
     const controller = new AbortController();
 
-    findWeather(location, location.units, controller.signal).then(
+    findWeather(location.location, location.units, controller.signal).then(
       (weather) => {
         if (controller.signal.aborted) return;
         handleSuccess(id, weather);
