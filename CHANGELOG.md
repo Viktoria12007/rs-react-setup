@@ -117,3 +117,37 @@
 - **Decision & justification:** Annotated the `readValue` return type; no justification given, which is acceptable for a type fix with no design trade-off.
 - **Concepts explained:** None new this step.
 - **TODO:** Run `pnpm format` (`useLocalStorage.ts`, `useSavedLocations.ts`); decide whether write errors in `catch {}` are logged or ignored on purpose; decide what happens to a saved `'loading'` / `'error'` status after reload.
+
+## 2026-12-13 — Feature 6 review
+
+- **Did:** Reviewed Feature 6 against `docs/TASK.md`. The student moved the search request into a new `useWeatherSearch(query)` hook: `Layout` stores the query in state, and the hook fetches in `useEffect` with an `AbortController` cleanup and ignores aborted responses. `tsc`, `pnpm lint`, `pnpm format` and `pnpm test` pass. Found three gaps: search never enters `'loading'`; per-item refetch still runs in an event handler, not through `useEffect`; pending refetch requests are not aborted on unmount. No code was changed by the AI.
+- **Options considered:** For refetch through `useEffect`: what change in state should trigger the effect, and where the effect lives (in `useSavedLocations`, or per item in a component); considered cleanup per item, duplicate requests, and no state updates after unmount. Reading: `docs/hooks.md` → _Basic Hooks_ (`useEffect`).
+- **Decision & justification:** Unresolved (not student's call) — the student has not yet been asked why the search logic was extracted into `useWeatherSearch` or how refetch should move into `useEffect`.
+- **Concepts explained:** An effect's cleanup runs before the next run and on unmount, so aborting there covers both stale responses and unmount.
+- **TODO:** Add the `'loading'` transition to search; move refetch into `useEffect` with cleanup; abort refetch requests on unmount; record why search was extracted into a hook; rename `useWeatherSearch.ts` to `.ts` (no JSX); still open: `catch {}` in `useLocalStorage`, saved `'loading'` / `'error'` status after reload.
+
+**2026-12-13 — Note:** `CHANGELOG.md` was edited outside the AI-maintained record: in the TODO of "Feature 6 review", `useWeatherSearch.tsx` became `useWeatherSearch.ts` (most likely when the file was renamed to `.ts`).
+
+## 2026-12-13 — Search extracted into `useWeatherSearch`
+
+- **Did:** Search fetching lives in `useWeatherSearch(query)`; `Layout` keeps only the query state and the markup. The file was renamed from `.tsx` to `.ts`.
+- **Options considered:** Extract the search request into a custom hook or keep it inline in `Layout`; considered reuse, testability, one clear task, and the cost of an extra file. Reading: `docs/hooks.md` → _Custom Hooks_.
+- **Decision & justification:** Extracted into a hook — "to unload the `Layout` component and to make this part of the logic easier to test in the future" (student's words, translated from Russian). Closes the search part deferred in "Custom hook boundaries" (2026-12-11).
+- **Concepts explained:** None new this step.
+- **TODO:** Add the `'loading'` transition to search; move refetch into `useEffect` with cleanup and abort on unmount; still open: `catch {}` in `useLocalStorage`, saved `'loading'` / `'error'` status after reload.
+
+## 2026-12-13 — Feature 6 second review
+
+- **Did:** Reviewed the student's rework. Search: `useWeatherSearch` sets `'loading'` inside the effect through `Promise.resolve().then(...)`, then fetches. Refetch: `refetch(id)` only dispatches `fetchStarted`; a new per-item hook `useLocationWeather` (called in `SavedLocationItem`) runs the request in `useEffect` while the item's `status` is `'loading'`, aborts in cleanup, and reports back through `useEffectEvent` callbacks (`fetchSucceeded` / `fetchFailed`). `findWeather` now accepts `Location | SavedLocation` with a new `isLocation` guard. `tsc`, `pnpm lint` and `pnpm test` pass; `pnpm format` fails on 7 files. Found: refetch errors always show the generic message, because `fetchFailed` passes an already-converted string to `getErrorMessage` again; the deferred `'loading'` update in search is not cancelled by cleanup, so it can still run after unmount. No code was changed by the AI.
+- **Options considered:** For the search `'loading'` transition: in the effect or in the `handleSearch` event handler. For refetch: one effect for the list in `useSavedLocations`, or one effect per item; what state triggers the effect. Criteria: cleanup per item, duplicate requests, no updates after unmount. Reading: `docs/hooks.md` → _Basic Hooks_ (`useEffect`).
+- **Decision & justification:** Unresolved (not student's call) — the student made these choices in code; the reasons (per-item hook triggered by `status`, `useEffectEvent`, `Promise.resolve` for `'loading'`, widening `findWeather`) have been asked for and not yet given.
+- **Concepts explained:** Cleanup aborts only what checks the signal; a scheduled `.then` still runs after abort unless it checks too.
+- **TODO:** Fix the double `getErrorMessage` in `fetchFailed`; guard or move the search `'loading'` update; run `pnpm format`; record the reasons for the Feature 6 design; still open: `catch {}` in `useLocalStorage`.
+
+## 2026-12-13 — Search `'loading'` moved to the event handler
+
+- **Did:** The student removed `Promise.resolve()` from `useWeatherSearch`; `handleSearch` in `Layout` now sets `{ status: 'loading', city }` and then the query. The hook returns `[result, setResult]`, so `Layout` can set its state directly. The effect now only fetches, and no update can run after unmount. `tsc`, `pnpm lint` and `pnpm test` pass; `pnpm format` fails on 6 files.
+- **Options considered:** Set `'loading'` in the effect or in the `handleSearch` event handler; criteria: where the state change is most natural, what is easiest to explain, fewer workarounds. Reading: `docs/hooks.md` → _Basic Hooks_ (`useEffect`).
+- **Decision & justification:** Moved to the event handler — "I can't change the request status synchronously inside `useEffect`, and `setQuery` is called in one place, in `handleSearch`" (student's words, translated from Russian). Keeping the raw `setResult` in the hook's return value instead of a hook-owned search function: Declined by student — chose to keep `setResult` ("I consider it a good decision") but gave no reason tied to the criteria. Justification still owed.
+- **Concepts explained:** Returning a raw setter lets the caller put the hook into any state, so the hook no longer controls its own transitions on its own. A synchronous `setState` in an effect is allowed by React but causes an extra render and is discouraged; when the trigger is a user event, the event handler is the natural place for the update.
+- **TODO:** Justification for exposing `setResult`; fix the double `getErrorMessage` in `fetchFailed` (still open); run `pnpm format`; reasons for the per-item refetch design.
