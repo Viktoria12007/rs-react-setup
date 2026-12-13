@@ -1,6 +1,7 @@
 import type { SavedLocation } from '../../types/types.ts';
 import type { ISavedLocationsProps } from '../saved-locations/saved-locations.tsx';
 import { describeWeather } from '../../shared/functions.ts';
+import useLocationWeather from '../../hooks/useLocationWeather.ts';
 
 type SavedLocationItemProps = Omit<ISavedLocationsProps, 'locations'> & {
   location: SavedLocation;
@@ -11,14 +12,14 @@ export default function SavedLocationItem({
   location,
   onRefetch,
   onRemove,
+  onFetchSucceeded,
+  onFetchFailed,
 }: SavedLocationItemProps) {
+  useLocationWeather(location, { onSuccess: onFetchSucceeded, onError: onFetchFailed });
   const { id, name, units, weather, status, error } = location;
-
   const isLoading = status === 'loading';
   const refetchText = isLoading ? 'Loading…' : 'Refetch';
-
   const label = `${name} (${units})`;
-
   return (
     <li className="flex flex-col gap-3 rounded-xl border border-slate-700 bg-slate-800 p-4 sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0">
@@ -44,15 +45,14 @@ export default function SavedLocationItem({
           </p>
         )}
       </div>
-
       <div className="flex shrink-0 gap-2">
         <button
           className="h-10 rounded-lg border border-slate-500 px-4 font-medium hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
           aria-label={`${refetchText} ${label}`}
           disabled={isLoading}
-          onClick={() => onRefetch(location)}
+          onClick={() => onRefetch(id)}
         >
-          <div className="flex items-center gap-3 text-slate-300">
+          <span className="inline-flex items-center gap-3 text-slate-300">
             {isLoading && (
               <span
                 aria-hidden="true"
@@ -60,7 +60,7 @@ export default function SavedLocationItem({
               />
             )}
             {refetchText}
-          </div>
+          </span>
         </button>
         <button
           className="h-10 rounded-lg border border-slate-500 px-4 font-medium hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
