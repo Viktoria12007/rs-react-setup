@@ -1,5 +1,5 @@
 import { DESCRIPTIONS } from './constants.ts';
-import type { Location, ReportWeather } from '../types/types.ts';
+import type { ReportWeather } from '../types/types.ts';
 
 export function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
@@ -15,8 +15,4 @@ export function getSavedLocationId({ location, units }: ReportWeather): string {
 
 export function getErrorMessage(error: unknown): string {
   return error instanceof Error ? error.message : 'Something went wrong. Please try again.';
-}
-
-export function isLocation(value: object): value is Location {
-  return 'latitude' in value && 'longitude' in value;
 }
