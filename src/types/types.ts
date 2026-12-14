@@ -66,6 +66,7 @@ export interface ResponseWeather {
     precipitation: number;
     apparent_temperature: number;
   };
+  fetchedAt: number;
 }
 
 export interface ReportWeather {
