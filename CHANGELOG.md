@@ -167,3 +167,11 @@
 - **Decision & justification:** Unresolved (not student's call) — these review points were just raised.
 - **Concepts explained:** Any value can be thrown, not only `Error`; React never passes `null` to `getDerivedStateFromError`.
 - **TODO:** Decide how to type and normalize the caught value; decide what the fallback shows vs what is logged; explain why the test error does not recur after reset; fix the double `getErrorMessage` in `fetchFailed` (still open since 2026-12-13); Feature 8 tests for the boundary fallback.
+
+## 2026-12-14 — Persisted `status` / `error`
+
+- **Did:** Decided what happens to `status` and `error` of saved locations across reloads. No code was changed.
+- **Options considered:** Persist as is; persist as is but normalize on read; normalize on write. Criteria: what the user sees after reload for `'loading'`, `'error'` and `'success'`; whether a location-specific rule belongs in the generic `useLocalStorage`; testing the rule as a pure function; match with the stored shape fixed in Feature 4. Reading: `docs/TASK.md` → Features 4 and 5; `docs/hooks.md` → _Basic Hooks_.
+- **Decision & justification:** Persist as is — "in any case the user can always remove a saved location or refetch it again" (student's words, translated from Russian).
+- **Concepts explained:** `status` and `error` are part of the stored shape fixed in Feature 4, so the question is their values after reload, not whether to store them. The refetch button is disabled while `status` is `'loading'`, so a location restored as `'loading'` leaves that state only because the effect in `useLocationWeather` starts a request on mount.
+- **TODO:** Align `SavedLocation` / `Status` with Feature 4 (deferred since 2026-12-11; persistence is now done); still open: double `getErrorMessage` in `fetchFailed`, the caught-value type and fallback text in `ErrorBoundary`.
