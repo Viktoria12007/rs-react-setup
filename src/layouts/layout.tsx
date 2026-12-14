@@ -6,6 +6,7 @@ import SavedLocations from '../components/saved-locations/saved-locations.tsx';
 import { getSavedLocationId } from '../shared/functions.ts';
 import useSavedLocations from '../hooks/useSavedLocations.ts';
 import useWeatherSearch from '../hooks/useWeatherSearch.ts';
+import CrashTestButton from '../components/crash-test-button/crash-test-button.tsx';
 
 // oxlint-disable-next-line max-lines-per-function
 export default function Layout() {
@@ -55,6 +56,7 @@ export default function Layout() {
           onFetchSucceeded={fetchSucceeded}
           onFetchFailed={fetchFailed}
         />
+        <CrashTestButton />
       </main>
     </div>
   );
