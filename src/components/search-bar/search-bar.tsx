@@ -17,6 +17,7 @@ export default function SearchBar({ onSearch }: ISearchBarProps) {
     event.preventDefault();
     if (trimmedCity === '') return;
     onSearch({ city: trimmedCity, units });
+    setCity('');
   }
   return (
     <form className="flex flex-col gap-3 sm:flex-row sm:items-end" onSubmit={handleSubmit}>
