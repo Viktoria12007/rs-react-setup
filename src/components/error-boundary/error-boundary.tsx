@@ -39,7 +39,7 @@ export default class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBo
             <button
               type="button"
               onClick={this.handleReset}
-              className="self-start rounded-lg bg-sky-700 px-4 py-2 font-medium hover:bg-sky-600"
+              className="hover:cursor-pointer disabled:cursor-not-allowed self-start rounded-lg bg-sky-700 px-4 py-2 font-medium hover:bg-sky-600"
             >
               Try again
             </button>

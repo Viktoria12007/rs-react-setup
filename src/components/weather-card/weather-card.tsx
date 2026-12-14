@@ -60,7 +60,7 @@ export default function WeatherCard({ report, isSaved, onSave }: IWeatherCardPro
 
       <button
         type="button"
-        className="h-11 self-start rounded-lg bg-sky-700 px-5 font-medium hover:bg-sky-600 disabled:cursor-not-allowed disabled:opacity-50"
+        className="hover:cursor-pointer h-11 self-start rounded-lg bg-sky-700 px-5 font-medium hover:bg-sky-600 disabled:cursor-not-allowed disabled:opacity-50"
         disabled={isSaved}
         onClick={() => onSave(report)}
       >

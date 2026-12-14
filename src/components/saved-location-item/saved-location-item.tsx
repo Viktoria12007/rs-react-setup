@@ -47,7 +47,7 @@ export default function SavedLocationItem({
       </div>
       <div className="flex shrink-0 gap-2">
         <button
-          className="h-10 rounded-lg border border-slate-500 px-4 font-medium hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
+          className="hover:cursor-pointer h-10 rounded-lg border border-slate-500 px-4 font-medium hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
           aria-label={`${refetchText} ${label}`}
           disabled={isLoading}
           onClick={() => onRefetch(id)}
@@ -63,7 +63,7 @@ export default function SavedLocationItem({
           </span>
         </button>
         <button
-          className="h-10 rounded-lg border border-slate-500 px-4 font-medium hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
+          className="hover:cursor-pointer h-10 rounded-lg border border-slate-500 px-4 font-medium hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
           aria-label={`Remove ${label}`}
           onClick={() => onRemove(id)}
         >

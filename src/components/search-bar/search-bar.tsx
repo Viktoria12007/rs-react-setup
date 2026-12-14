@@ -40,7 +40,7 @@ export default function SearchBar({ onSearch }: ISearchBarProps) {
         </label>
         <select
           id="units"
-          className="h-11 rounded-lg border border-slate-600 bg-slate-800 px-3"
+          className="hover:cursor-pointer h-11 rounded-lg border border-slate-600 bg-slate-800 px-3"
           value={units}
           onChange={handleUnitsChange}
         >
@@ -50,7 +50,7 @@ export default function SearchBar({ onSearch }: ISearchBarProps) {
       </div>
       <button
         type="submit"
-        className="h-11 rounded-lg bg-sky-700 px-5 font-medium hover:bg-sky-600 disabled:cursor-not-allowed disabled:opacity-50"
+        className="h-11 rounded-lg bg-sky-700 px-5 font-medium hover:bg-sky-600 hover:cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
         disabled={trimmedCity === ''}
       >
         Search
