@@ -4,7 +4,7 @@ import type {
   SavedLocation,
   SavedLocationsAction,
 } from '../types/types.ts';
-import { getErrorMessage, getSavedLocationId } from '../shared/functions.ts';
+import { getSavedLocationId } from '../shared/functions.ts';
 import useLocalStorage from './useLocalStorage.ts';
 
 export function createSavedLocation(report: ReportWeather): SavedLocation {
@@ -70,7 +70,7 @@ export default function useSavedLocations() {
   }
 
   function fetchFailed(id: string, error: string) {
-    dispatch({ type: 'fetchFailed', id, error: getErrorMessage(error) });
+    dispatch({ type: 'fetchFailed', id, error });
   }
 
   return { locations, add, remove, refetch, fetchSucceeded, fetchFailed };
