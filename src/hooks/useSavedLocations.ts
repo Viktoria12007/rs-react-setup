@@ -26,7 +26,7 @@ function updateLocation(
   return locations.map((location) => (location.id === id ? { ...location, ...changes } : location));
 }
 
-function savedLocationsReducer(state: SavedLocation[], action: SavedLocationsAction) {
+export function savedLocationsReducer(state: SavedLocation[], action: SavedLocationsAction) {
   switch (action.type) {
     case 'added':
       return state.some(({ id }) => id === action.location.id)
