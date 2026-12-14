@@ -84,5 +84,5 @@ export async function fetchWeather(
 ): Promise<ReportWeather> {
   const location = await findLocation(city, signal);
   const weather = await findWeather(location, units, signal);
-  return { location, weather, units };
+  return { location, weather: { ...weather, fetchedAt: Date.now() }, units };
 }

@@ -26,7 +26,7 @@ export default function useLocationWeather(
     findWeather(location.location, location.units, controller.signal).then(
       (weather) => {
         if (controller.signal.aborted) return;
-        handleSuccess(id, weather);
+        handleSuccess(id, { ...weather, fetchedAt: Date.now() });
       },
       (error: unknown) => {
         if (controller.signal.aborted) return;

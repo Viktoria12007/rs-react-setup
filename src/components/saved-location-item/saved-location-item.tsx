@@ -31,11 +31,7 @@ export default function SavedLocationItem({
               {describeWeather(weather.current.weather_code)}
             </p>
             <p className="text-sm text-slate-300">
-              Updated at{' '}
-              {new Date(weather.current.time).toLocaleTimeString('en-GB', {
-                hour: '2-digit',
-                minute: '2-digit',
-              })}
+              Updated at {new Date(weather.fetchedAt).toLocaleString()}
             </p>
           </>
         )}
