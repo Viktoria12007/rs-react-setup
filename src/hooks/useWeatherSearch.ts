@@ -14,7 +14,6 @@ export default function useWeatherSearch(search: SearchParameters | null) {
     fetchWeather(search, controller.signal).then(
       (report) => {
         if (controller.signal.aborted) return;
-
         setResult({ status: 'success', report });
       },
       (error: unknown) => {
