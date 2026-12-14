@@ -8,6 +8,6 @@ import Layout from './layouts/layout.tsx';
  * assistant, and build it in small, understood steps. Replace this component as
  * you go, and record each decision in CHANGELOG.md.
  */
-export function App() {
+export default function App() {
   return <Layout />;
 }
