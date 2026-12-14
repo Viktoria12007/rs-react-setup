@@ -183,3 +183,11 @@
 - **Decision & justification:** Split components instead of suppressing `max-lines-per-function` (revises the 2026-12-11 "Function length lint rule" decision) — "so that my components do not cause linter errors" (student's words, translated from Russian).
 - **Concepts explained:** The length rule is a signal, not the goal: a split is worth it when each new component has one clear responsibility and its own props contract.
 - **TODO:** Confirm the grid change is intended; decide on the props contracts above; still open: double `getErrorMessage` in `fetchFailed`, `SavedLocation` shape vs Feature 4, caught-value type and fallback text in `ErrorBoundary`.
+
+## 2026-12-14 — Template sync
+
+- **Did:** At the student's request, added the course template (`rolling-scopes-school/rs-react-setup`) as the `template` remote and brought in the changes made to its `functional-components` branch since this repo was created: quoted YAML frontmatter in 12 coaching-skill files, and `coverage.include: ['src/**/*.{js,jsx,ts,tsx}']` in `vite.config.ts`. The repo was created with "Use this template" and shares no history with the template, so the changes were applied as a three-way patch on the `sync-template` branch, not as a merge. No conflicts: the only locally changed file among them, `vite.config.ts` (Tailwind plugin), was edited in a different place. No source code under `src/` was affected. `verify:harness`, `tsc`, `pnpm lint` and `pnpm format` pass. `pnpm coverage` now reports 25% statements, because untested files are counted too; it fails the 80% bar until Feature 8 tests are written.
+- **Options considered:** Not a design decision; tooling sync.
+- **Decision & justification:** Unresolved (not student's call) — tooling only, no design choice involved.
+- **Concepts explained:** A repo created from a GitHub template has no shared history with it, so updates are brought in by diffing the template against the snapshot the repo started from.
+- **TODO:** Merge `sync-template` into `functional-components_Viktoria12007` after the student checks it; Feature 8 tests to reach the coverage bar.
