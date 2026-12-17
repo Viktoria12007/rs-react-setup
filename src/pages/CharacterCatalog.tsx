@@ -8,7 +8,7 @@ export default function CharacterCatalog() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-bold tracking-tight text-slate-50">Characters</h1>
+        <h1 className="text-3xl font-bold tracking-tight text-slate-50">Character Catalog</h1>
         <p className="text-slate-400">Pick a character to see the details.</p>
       </div>
       <div className="grid items-start gap-6">
