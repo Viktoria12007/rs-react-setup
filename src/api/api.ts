@@ -1,7 +1,42 @@
+import type { Character, CharacterCatalog } from '../types/types.ts';
+
 export const API_URL = 'https://rickandmortyapi.com/api';
 
-export async function getCharacters<T>(url: string, params: Record<string, string>): Promise<T> {
-  const response = await fetch(`${url}/character?${new URLSearchParams(params)}`);
-  const data = await response.json();
-  return data;
+export default async function fetchJSON<T>(url: string, signal?: AbortSignal): Promise<T> {
+  const response = await fetch(url, { signal });
+
+  if (!response.ok) {
+    throw new Error(`The server responded with status ${response.status}. Please try again later.`);
+  }
+
+  return await response.json();
+}
+
+export function charactersURL(page: number, search?: string) {
+  const params = new URLSearchParams({ page: String(page) });
+
+  if (search) {
+    params.set('name', search);
+  }
+
+  return `${API_URL}/character/?${params.toString()}`;
+}
+
+export function characterURL(id: number) {
+  return `${API_URL}/character/${encodeURIComponent(id)}`;
+}
+
+export function getCharacters(url: string, signal: AbortSignal) {
+  return fetchJSON<CharacterCatalog<Character>>(url, signal);
+}
+
+export function charactersLoader(request: Request) {
+  const url = new URL(request.url);
+  const page = Number(url.searchParams.get('page') ?? 1);
+  const name = url.searchParams.get('name') ?? undefined;
+  return getCharacters(charactersURL(page, name), request.signal);
+}
+
+export function getDetail(url: string, signal: AbortSignal) {
+  return fetchJSON<Character>(url, signal);
 }
