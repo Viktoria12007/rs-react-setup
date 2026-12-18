@@ -1,28 +1,34 @@
 import { createBrowserRouter } from 'react-router';
 import RootLayout from '../layouts/RootLayout.tsx';
-import About from '../components/About.tsx';
+import About from '../pages/About.tsx';
 import NotFoundPage from '../pages/NotFoundPage.tsx';
 import CharacterCatalog from '../pages/CharacterCatalog.tsx';
 import DetailView from '../pages/DetailView.tsx';
-import { API_URL, getCharacters } from '../api/api.ts';
+import { charactersLoader, characterURL, getDetail } from '../api/api.ts';
 
 const router = createBrowserRouter([
   {
+    path: '/',
     Component: RootLayout,
     children: [
       {
-        index: true,
+        path: '/about',
         Component: About,
       },
       {
+        index: true,
+        loader: ({ request }) => charactersLoader(request),
+        Component: CharacterCatalog,
+      },
+      {
         path: '/characters',
-        loader: async () => {
-          return await getCharacters(API_URL, { page: String(1) });
-        },
+        loader: ({ request }) => charactersLoader(request),
         Component: CharacterCatalog,
       },
       {
         path: '/characters/:characterId',
+        loader: ({ request, params }) =>
+          getDetail(characterURL(Number(params.characterId)), request.signal),
         Component: DetailView,
       },
       {
