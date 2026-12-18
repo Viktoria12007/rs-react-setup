@@ -1,4 +1,4 @@
-export interface CharacterCatalog<T> {
+export interface ResponseCharacter<T> {
   info: {
     count: number;
     next: string;

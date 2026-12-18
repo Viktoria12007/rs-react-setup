@@ -1,4 +1,4 @@
-import type { Character, CharacterCatalog } from '../types/types.ts';
+import type { Character, ResponseCharacter } from '../types/types.ts';
 
 export const API_URL = 'https://rickandmortyapi.com/api';
 
@@ -27,7 +27,7 @@ export function characterURL(id: number) {
 }
 
 export function getCharacters(url: string, signal: AbortSignal) {
-  return fetchJSON<CharacterCatalog<Character>>(url, signal);
+  return fetchJSON<ResponseCharacter<Character>>(url, signal);
 }
 
 export function charactersLoader(request: Request) {
