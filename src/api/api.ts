@@ -1,4 +1,5 @@
 import type { Character, ResponseCharacter } from '../types/types.ts';
+import { parsePage } from '../shared/functions.ts';
 
 export const API_URL = 'https://rickandmortyapi.com/api';
 
@@ -32,9 +33,9 @@ export function getCharacters(url: string, signal: AbortSignal) {
 
 export function charactersLoader(request: Request) {
   const url = new URL(request.url);
-  const page = Number(url.searchParams.get('page') ?? 1);
-  const name = url.searchParams.get('name') ?? undefined;
-  return getCharacters(charactersURL(page, name), request.signal);
+  const page = parsePage(url.searchParams.get('page'));
+  const search = url.searchParams.get('search') ?? '';
+  return getCharacters(charactersURL(page, search), request.signal);
 }
 
 export function getDetail(url: string, signal: AbortSignal) {
