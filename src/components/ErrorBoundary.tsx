@@ -6,13 +6,13 @@ export default function ErrorBoundary() {
   if (isRouteErrorResponse(error)) {
     switch (error.status) {
       case 404:
-        return <h1>Page not found</h1>;
+        return <h2>Page not found</h2>;
 
       case 500:
-        return <h1>Server error</h1>;
+        return <h2>Server error</h2>;
 
       default:
-        return <h1>Error: {error.status}</h1>;
+        return <h2>Error: {error.status}</h2>;
     }
   }
 
@@ -21,11 +21,11 @@ export default function ErrorBoundary() {
 
     return (
       <div>
-        <h1>Something went wrong. Please try again.</h1>
+        <h2>Something went wrong. Please try again.</h2>
         <p>{error.message}</p>
       </div>
     );
   }
 
-  return <h1>An unexpected error occurred</h1>;
+  return <h2>An unexpected error occurred</h2>;
 }
