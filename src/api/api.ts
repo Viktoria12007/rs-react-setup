@@ -1,5 +1,6 @@
 import type { Character, ResponseCharacter } from '../types/types.ts';
 import { parsePage } from '../shared/functions.ts';
+import type { Params } from 'react-router';
 
 export const API_URL = 'https://rickandmortyapi.com/api';
 
@@ -13,7 +14,7 @@ export class HttpError extends Error {
   }
 }
 
-export default async function fetchJSON<T>(url: string, signal?: AbortSignal): Promise<T> {
+async function fetchJSON<T>(url: string, signal?: AbortSignal): Promise<T> {
   const response = await fetch(url, { signal });
 
   if (!response.ok) {
@@ -64,4 +65,22 @@ export async function charactersLoader(request: Request) {
 
 export function getDetail(url: string, signal: AbortSignal) {
   return fetchJSON<Character>(url, signal);
+}
+
+export async function detailLoader(request: Request, params: Params) {
+  try {
+    return {
+      data: await getDetail(characterURL(Number(params.characterId)), request.signal),
+      error: null,
+    };
+  } catch (error) {
+    if (error instanceof HttpError && error.status === 404) {
+      return {
+        data: null,
+        error,
+      };
+    }
+
+    throw error;
+  }
 }
