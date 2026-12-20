@@ -1,3 +1,10 @@
+import type { HttpError } from '../api/api.ts';
+
+export interface ResponseCharacterLoader<T> {
+  data: T | null;
+  error: HttpError | null;
+}
+
 export interface ResponseCharacter<T> {
   info: {
     count: number;
