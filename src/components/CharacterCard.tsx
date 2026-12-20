@@ -4,13 +4,13 @@ import StatusBadge from './StatusBadge.tsx';
 
 interface ICharacterCardProps {
   character: Character;
-  search?: string;
+  query: string;
 }
 
-export default function CharacterCard({ character, search }: ICharacterCardProps) {
+export default function CharacterCard({ character, query }: ICharacterCardProps) {
   return (
     <NavLink
-      to={{ pathname: `/characters/${character.id}`, search }}
+      to={{ pathname: `/characters/${character.id}`, search: query }}
       className={({ isActive }) =>
         `group flex h-full flex-col overflow-hidden rounded-xl border bg-slate-900 transition hover:-translate-y-0.5 hover:border-lime-400/70 focus-visible:ring-2 focus-visible:ring-lime-400 focus-visible:outline-none ${
           isActive ? 'border-lime-400 ring-2 ring-lime-400/40' : 'border-slate-800'
