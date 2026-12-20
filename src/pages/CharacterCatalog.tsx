@@ -1,13 +1,12 @@
 import { useLoaderData, useSearchParams } from 'react-router';
-import type { Character, ResponseCharacter } from '../types/types.ts';
-import CharacterCard from '../components/CharacterCard.tsx';
-import Pagination from '../components/Pagination.tsx';
 import { parsePage } from '../shared/functions.ts';
 import SearchForm from '../components/SearchForm.tsx';
+import CharactersList from '../components/CharactersList.tsx';
+import type { Character, ResponseCharacter, ResponseCharacterLoader } from '../types/types.ts';
 
 export default function CharacterCatalog() {
+  const { data, error } = useLoaderData<ResponseCharacterLoader<ResponseCharacter<Character>>>();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { info, results } = useLoaderData<ResponseCharacter<Character>>();
   const page = parsePage(searchParams.get('page'));
   const search = searchParams.get('search') ?? '';
 
@@ -39,17 +38,12 @@ export default function CharacterCatalog() {
         <p className="text-slate-400">Pick a character to see the details.</p>
       </div>
       <SearchForm initialValue={search} onSearch={handleSearchChange} />
-      <div className="grid items-start gap-6">
-        <p className="text-sm text-slate-400">{info.count} characters found</p>
-        <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-          {results.map((character) => (
-            <li key={character.id}>
-              <CharacterCard character={character} />
-            </li>
-          ))}
-        </ul>
-        <Pagination page={page} total={info.pages} onChange={handlePageChange} />
-      </div>
+      {error && (
+        <p className="rounded-xl border border-slate-800 bg-slate-900 p-8 text-center text-slate-400">
+          {search ? `No characters found for “${search}”.` : 'No characters on this page.'}
+        </p>
+      )}
+      {data && <CharactersList data={data} page={page} onPage={handlePageChange} />}
     </div>
   );
 }
