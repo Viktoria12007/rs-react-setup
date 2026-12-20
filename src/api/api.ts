@@ -3,11 +3,21 @@ import { parsePage } from '../shared/functions.ts';
 
 export const API_URL = 'https://rickandmortyapi.com/api';
 
+export class HttpError extends Error {
+  readonly status: number;
+
+  constructor(status: number) {
+    super(`The server responded with status ${status}. Please try again later.`);
+    this.name = 'HttpError';
+    this.status = status;
+  }
+}
+
 export default async function fetchJSON<T>(url: string, signal?: AbortSignal): Promise<T> {
   const response = await fetch(url, { signal });
 
   if (!response.ok) {
-    throw new Error(`The server responded with status ${response.status}. Please try again later.`);
+    throw new HttpError(response.status);
   }
 
   return await response.json();
@@ -31,11 +41,25 @@ export function getCharacters(url: string, signal: AbortSignal) {
   return fetchJSON<ResponseCharacter<Character>>(url, signal);
 }
 
-export function charactersLoader(request: Request) {
-  const url = new URL(request.url);
-  const page = parsePage(url.searchParams.get('page'));
-  const search = url.searchParams.get('search') ?? '';
-  return getCharacters(charactersURL(page, search), request.signal);
+export async function charactersLoader(request: Request) {
+  try {
+    const url = new URL(request.url);
+    const page = parsePage(url.searchParams.get('page'));
+    const search = url.searchParams.get('search') ?? '';
+    return {
+      data: await getCharacters(charactersURL(page, search), request.signal),
+      error: null,
+    };
+  } catch (error) {
+    if (error instanceof HttpError && error.status === 404) {
+      return {
+        data: null,
+        error,
+      };
+    }
+
+    throw error;
+  }
 }
 
 export function getDetail(url: string, signal: AbortSignal) {
