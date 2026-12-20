@@ -5,6 +5,7 @@ import NotFoundPage from '../pages/NotFoundPage.tsx';
 import CharacterCatalog from '../pages/CharacterCatalog.tsx';
 import DetailView from '../pages/DetailView.tsx';
 import { charactersLoader, characterURL, getDetail } from '../api/api.ts';
+import ErrorBoundary from '../components/ErrorBoundary.tsx';
 
 const router = createBrowserRouter([
   {
@@ -19,11 +20,13 @@ const router = createBrowserRouter([
         index: true,
         loader: ({ request }) => charactersLoader(request),
         Component: CharacterCatalog,
+        ErrorBoundary,
       },
       {
         path: '/characters',
         loader: ({ request }) => charactersLoader(request),
         Component: CharacterCatalog,
+        ErrorBoundary,
       },
       {
         path: '/characters/:characterId',
