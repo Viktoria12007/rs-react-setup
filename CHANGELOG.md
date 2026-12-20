@@ -23,3 +23,18 @@
 - **Decision & justification:** Detail in path, list state in query — `/characters/5?page=2&search=rick`; «это более понятная и масштабируемая схема» (student's own words).
 - **Concepts explained:** student explained in own words that a `loader` runs before the route renders and data comes via `useLoaderData()`; the pending UI must live in a parent because the new route isn't rendered while its loader runs; `useNavigation()` states and `navigation.location`.
 - **TODO:** Open question from the student's pending-UI idea — which parent hosts the detail spinner (RootLayout vs the list page with the `<Outlet>`), and how to avoid a false positive of `pathname.startsWith('/characters/')` when only `?page` changes while a detail is open. Next step — sketch the route tree before installing `react-router`.
+
+## 2026-12-18 — Handling 404 in the character list
+
+- **Did:** The student fixed `charactersLoader`: it is now `async` and awaits the response inside `try`; a 404 is returned as `{ data: null, error }`, all other errors go to `ErrorBoundary`. The `error` type was narrowed to `HttpError | null`, and the unreachable 404 branch in `ErrorBoundary` was removed.
+- **Options considered:** Handling the 404 in `CharacterCatalog` or in `ErrorBoundary`. Criterion: what stays on screen around the message.
+- **Decision & justification:** In `CharacterCatalog` — "because the third-party API returns a 404 error if it doesn't find any object matching the search parameters" (student's own words, translated from Russian).
+- **Concepts explained:** The router does not await a Promise nested inside an object; the student explained in their own words the difference between `return promise` and `return await promise` inside `try`; `as` does not check the type at runtime; `isRouteErrorResponse` does not match `HttpError`.
+- **TODO:** Decide whether the `switch` in `ErrorBoundary` is needed. The browser check (`/characters`, `?page=2`, `?search=qwerty123`) and `pnpm format:fix` were done by the student.
+
+## 2026-12-18 — Error handling on the detail route
+
+- **Did:** Nothing implemented.
+- **Options considered:** Return the error from the loader as data and show it in `DetailView`, or throw it and handle it in the route's `ErrorBoundary`. Criteria: what the user expected to see, what stays on screen, how many `null` checks `DetailView` needs. Reading: `docs/router.md` (data router).
+- **Decision & justification:** Deferred by student — revisit when work on `DetailView` starts.
+- **TODO:** Check what `/characters/999999` currently shows.
