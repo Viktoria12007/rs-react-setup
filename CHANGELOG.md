@@ -38,3 +38,34 @@
 - **Options considered:** Return the error from the loader as data and show it in `DetailView`, or throw it and handle it in the route's `ErrorBoundary`. Criteria: what the user expected to see, what stays on screen, how many `null` checks `DetailView` needs. Reading: `docs/router.md` (data router).
 - **Decision & justification:** Deferred by student — revisit when work on `DetailView` starts.
 - **TODO:** Check what `/characters/999999` currently shows.
+
+## 2026-12-20 — Route structure for the catalog and nested detail
+
+- **Did:** Found the cause of the type errors in `router.tsx`: the index route had `children`. The student restructured the routes: one catalog route without `path` or `index`, with `/`, `/characters` and `/characters/:characterId` as children. The student also fixed the loss of `page`/`search` when opening a detail: the query string is now a required `query` prop passed from `CharacterCatalog` through `CharactersList` to `CharacterCard`. Type check, lint and format check pass.
+- **Options considered:** Remove `children` from the index route and keep the detail only under `/characters`, or make the catalog a shared parent layout route without `path`. Criteria: whether the catalog stays the same route (and whether `charactersLoader` runs again) when a detail opens from `/`, how much route config is repeated, whether both `/` and `/characters` are needed. Reading: React Router docs (Index Routes, Layout Routes) via `docs/router.md`.
+- **Decision & justification:** Shared parent without `path` — "to avoid duplicating code" (student's own words, translated from Russian).
+- **Concepts explained:** An index route is always a leaf and cannot have children; the implicit `any` errors on the loader parameters were a consequence of the object not matching `RouteObject`.
+- **TODO:** Add the detail loading indicator.
+
+## 2026-12-20 — Keeping the search field in sync with the URL
+
+- **Did:** The student confirmed the bug in the browser: after Back, the URL and the list update but the search field keeps the old text. The student added `key={search}` to `SearchForm` in `CharacterCatalog`. Type check, lint and format check pass.
+- **Options considered:** `key` on `SearchForm` that depends on the search in the URL, a controlled input with state synced to the URL, or a `ref` with an effect. Criteria: how many places store the search text, what happens to focus after Enter, what happens to unsubmitted text when the page changes or a detail opens, whether an effect is needed. Reading: react.dev (You Might Not Need an Effect, Preserving and Resetting State, `<input>`).
+- **Decision & justification:** `key` on `SearchForm` — "to do without an effect" (student's own words, translated from Russian).
+- **Concepts explained:** `defaultValue` only sets the initial value of an uncontrolled input; changing `key` makes React create a new component instance.
+- **TODO:** Student to report the browser checks: Back/Forward, focus after Enter, and unsubmitted text when the page changes.
+
+## 2026-12-20 — 404 on the detail route (deferred on 2026-12-18)
+
+- **Did:** Closed the deferred decision for 404; the code was already in place (`detailLoader` returns the 404 as data, `DetailView` shows "Character not found."). The student checked other failures: the whole catalog disappears and only the error message remains.
+- **Options considered:** Return the error from the loader as data or throw it to an `ErrorBoundary` (see the entry of 2026-12-18 for criteria and reading).
+- **Decision & justification:** Return the 404 as data — "to show the user that this character was not found" (student's own words, translated from Russian).
+- **Concepts explained:** A thrown loader error is handled by the nearest `ErrorBoundary` up the route tree, which renders in place of that route's component.
+- **TODO:** Non-404 detail errors (500, network failure) — see the next entry.
+
+## 2026-12-20 — Non-404 errors on the detail route
+
+- **Did:** The student added the existing `ErrorBoundary` to the `/characters/:characterId` route and changed most of its headings from `h1` to `h2`. Type check, lint and format check pass.
+- **Options considered:** Leave the error to the catalog's `ErrorBoundary`, add an `ErrorBoundary` to the detail route (the existing one or a separate one), or return every error from `detailLoader` as data. Criteria: what should stay on screen when only the detail panel fails, whether the user can close a failed panel, whether "not found" and "server error" look different, what happens to render errors in `DetailView`. Reading: React Router docs (Error Boundaries).
+- **Decision & justification:** `ErrorBoundary` on the detail route — "so that the catalog stays on screen" (student's own words, translated from Russian).
+- **TODO:** Decide how the user closes a failed panel (no close control there yet). Make the heading level consistent in `ErrorBoundary` (the last branch is still `h1`). Student to report the offline check.
