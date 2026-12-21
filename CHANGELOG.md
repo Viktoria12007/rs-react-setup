@@ -101,3 +101,11 @@
 - **Decision & justification:** Testing strategy: pages are tested through the real router and only `fetch` is mocked — "the main thing in the app is the link between the URL, the loaders and `Outlet`: with a mocked router the tests would check the mock, and the network is the only external and unstable part" (student's answer, translated from Russian). Setup file: the student first connected both files, then moved everything into `vitest.setup.ts`, deleted `src/setupTests.ts` and reverted `vite.config.ts` (all 42 tests pass, statement coverage 100%). Reason: "to avoid duplicate imports" (student's own words, translated from Russian).
 - **Concepts explained:** The student explained why `renderApp` imports the router dynamically after `vi.resetModules()`: `createBrowserRouter` runs once when the module loads, reads the current URL and starts the loaders, so the URL and the `fetch` mock must be set first, and the module cache must be cleared between tests.
 - **TODO:** Student to run `pnpm format:fix`, and add a test for the search field after Back.
+
+## 2026-12-21 — Flaky detail view test
+
+- **Did:** The pre-push hook failed on "opens beside the list on click and keeps the page". The assistant reproduced it (1 failure in 3 runs) and found the cause; the student removed the assertion on line 19. The file then passed 10 of 10 runs, and all 42 tests, type check, lint and format check pass.
+- **Options considered:** The student was asked what line 19 checks that the next two lines do not, which line waits for the detail to load, and how a search through `screen` differs from one through `details()`.
+- **Decision & justification:** Remove line 19 — "because a more correct search for the heading inside `details()` comes later in the code" (student's own words, translated from Russian).
+- **Concepts explained:** `findByRole` needs exactly one match. "Character 22" is an `h3` both in the list card and in the detail panel, so the result depended on whether the detail had already loaded.
+- **TODO:** Student to commit the fix and push. Still open: the test for the search field after Back.
