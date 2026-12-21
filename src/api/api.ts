@@ -1,6 +1,6 @@
 import type { Character, ResponseCharacter } from '../types/types.ts';
 import { parsePage } from '../shared/functions.ts';
-import type { Params } from 'react-router';
+import { type Params, redirect } from 'react-router';
 
 export const API_URL = 'https://rickandmortyapi.com/api';
 
@@ -45,7 +45,14 @@ export function getCharacters(url: string, signal: AbortSignal) {
 export async function charactersLoader(request: Request) {
   try {
     const url = new URL(request.url);
-    const page = parsePage(url.searchParams.get('page'));
+    const rawPage = url.searchParams.get('page');
+    const page = parsePage(rawPage);
+
+    if (rawPage !== null && rawPage !== String(page)) {
+      url.searchParams.set('page', String(page));
+      return redirect(`${url.pathname}${url.search}`);
+    }
+
     const search = url.searchParams.get('search') ?? '';
     return {
       data: await getCharacters(charactersURL(page, search), request.signal),
