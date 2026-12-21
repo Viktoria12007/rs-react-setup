@@ -1,14 +1,11 @@
-import { Link, useLoaderData, useNavigation, useSearchParams } from 'react-router';
+import { Link, useLoaderData, useSearchParams } from 'react-router';
 import StatusBadge from '../components/StatusBadge.tsx';
 import type { Character, ResponseCharacterLoader } from '../types/types.ts';
-import Loader from '../components/Loader.tsx';
 
 // oxlint-disable-next-line max-lines-per-function
 export default function DetailView() {
   const [searchParams] = useSearchParams();
   const { data, error } = useLoaderData<ResponseCharacterLoader<Character>>();
-  const navigation = useNavigation();
-
   return (
     <div className="relative rounded-xl border border-slate-800 bg-slate-900 p-5 shadow-xl shadow-black/30">
       <div className="mb-4 flex items-center justify-between gap-2">
@@ -21,7 +18,6 @@ export default function DetailView() {
           ×
         </Link>
       </div>
-      {navigation.state === 'loading' && <Loader />}
       {error && (
         <p role="alert" className="rounded-lg bg-red-950/40 p-4 text-red-200">
           Character not found.

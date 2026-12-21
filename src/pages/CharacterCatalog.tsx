@@ -1,9 +1,18 @@
-import { Outlet, useLoaderData, useMatch, useNavigation, useSearchParams } from 'react-router';
+import {
+  matchPath,
+  Outlet,
+  useLoaderData,
+  useMatch,
+  useNavigation,
+  useSearchParams,
+} from 'react-router';
 import { parsePage } from '../shared/functions.ts';
 import SearchForm from '../components/SearchForm.tsx';
 import CharactersList from '../components/CharactersList.tsx';
 import type { Character, ResponseCharacter, ResponseCharacterLoader } from '../types/types.ts';
 import Loader from '../components/Loader.tsx';
+
+const DETAIL_PATH = '/characters/:characterId';
 
 // oxlint-disable-next-line max-lines-per-function
 export default function CharacterCatalog() {
@@ -12,9 +21,16 @@ export default function CharacterCatalog() {
   const page = parsePage(searchParams.get('page'));
   const search = searchParams.get('search') ?? '';
   const navigation = useNavigation();
-  const detailMatch = useMatch('/characters/:characterId');
+  const nextLocation = navigation.location;
+  const nextDetailMatch = nextLocation ? matchPath(DETAIL_PATH, nextLocation.pathname) : null;
+  const detailMatch = useMatch(DETAIL_PATH);
   const isDetailOpen = detailMatch !== null;
   const query = searchParams.toString();
+  const isDetailLoading = nextDetailMatch !== null;
+  const isOtherCharacter =
+    isDetailLoading && nextDetailMatch.params.characterId !== detailMatch?.params.characterId;
+  const isListLoading =
+    nextLocation !== undefined && (nextLocation.search !== location.search || !isOtherCharacter);
   function handlePageChange(selectedPage: number) {
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev);
@@ -45,7 +61,7 @@ export default function CharacterCatalog() {
         className={`grid items-start gap-6 ${isDetailOpen ? 'lg:grid-cols-[minmax(0,1fr)_22rem]' : ''}`}
       >
         <section aria-label="Character list" className="relative flex flex-col gap-6">
-          {navigation.state === 'loading' && <Loader />}
+          {isListLoading && <Loader />}
           {error && (
             <p className="rounded-xl border border-slate-800 bg-slate-900 p-8 text-center text-slate-400">
               {search ? `No characters found for “${search}”.` : 'No characters on this page.'}
@@ -57,6 +73,7 @@ export default function CharacterCatalog() {
         </section>
         {isDetailOpen && (
           <aside aria-label="Character details" className="lg:sticky lg:top-24">
+            {isDetailLoading && <Loader />}
             <Outlet />
           </aside>
         )}
