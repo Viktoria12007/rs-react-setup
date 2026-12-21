@@ -7,40 +7,45 @@ import DetailView from '../pages/DetailView.tsx';
 import { charactersLoader, detailLoader } from '../api/api.ts';
 import ErrorBoundary from '../components/ErrorBoundary.tsx';
 
-const router = createBrowserRouter([
+const router = createBrowserRouter(
+  [
+    {
+      path: '/',
+      Component: RootLayout,
+      children: [
+        {
+          path: '/about',
+          Component: About,
+        },
+        {
+          Component: CharacterCatalog,
+          loader: ({ request }) => charactersLoader(request),
+          ErrorBoundary,
+          children: [
+            {
+              index: true,
+            },
+            {
+              path: '/characters',
+            },
+            {
+              path: '/characters/:characterId',
+              loader: ({ request, params }) => detailLoader(request, params),
+              Component: DetailView,
+              ErrorBoundary,
+            },
+          ],
+        },
+        {
+          path: '*',
+          Component: NotFoundPage,
+        },
+      ],
+    },
+  ],
   {
-    path: '/',
-    Component: RootLayout,
-    children: [
-      {
-        path: '/about',
-        Component: About,
-      },
-      {
-        Component: CharacterCatalog,
-        loader: ({ request }) => charactersLoader(request),
-        ErrorBoundary,
-        children: [
-          {
-            index: true,
-          },
-          {
-            path: '/characters',
-          },
-          {
-            path: '/characters/:characterId',
-            loader: ({ request, params }) => detailLoader(request, params),
-            Component: DetailView,
-            ErrorBoundary,
-          },
-        ],
-      },
-      {
-        path: '*',
-        Component: NotFoundPage,
-      },
-    ],
+    basename: import.meta.env.BASE_URL,
   },
-]);
+);
 
 export default router;
