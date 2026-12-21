@@ -69,3 +69,11 @@
 - **Options considered:** Leave the error to the catalog's `ErrorBoundary`, add an `ErrorBoundary` to the detail route (the existing one or a separate one), or return every error from `detailLoader` as data. Criteria: what should stay on screen when only the detail panel fails, whether the user can close a failed panel, whether "not found" and "server error" look different, what happens to render errors in `DetailView`. Reading: React Router docs (Error Boundaries).
 - **Decision & justification:** `ErrorBoundary` on the detail route — "so that the catalog stays on screen" (student's own words, translated from Russian).
 - **TODO:** Decide how the user closes a failed panel (no close control there yet). Make the heading level consistent in `ErrorBoundary` (the last branch is still `h1`). Student to report the offline check.
+
+## 2026-12-21 — Favicon
+
+- **Did:** The assistant created `public/favicon.svg` (a green portal with a light spiral on a dark circle). The student added the `<link rel="icon">` tag to `index.html`. Build and format check pass.
+- **Options considered:** Motif: portal, character card, or the letters "CC".
+- **Decision & justification:** Portal — "it looks more organic" (student's own words, translated from Russian).
+- **Concepts explained:** The student explained in their own words that Vite copies the contents of `public` to the root of the build without the folder name, so `href` is `/favicon.svg`.
+- **TODO:** Student to check the icon in the browser tab.
