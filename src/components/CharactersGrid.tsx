@@ -11,8 +11,6 @@ import {
 import { parsePage } from '../shared/functions.ts';
 import type { Character, ResponseCharacter, ResponseCharacterLoader } from '../types/types.ts';
 
-const DETAIL_PATH = '/characters/:characterId';
-
 interface ICharactersGridProps {
   searchParams: URLSearchParams;
   handlePageChange: (selectedPage: number) => void;
@@ -24,9 +22,11 @@ export default function CharactersGrid({ searchParams, handlePageChange }: IChar
   const navigation = useNavigation();
   const nextLocation = navigation.location;
   const location = useLocation();
-  const detailMatch = useMatch(DETAIL_PATH);
+  const detailMatch = useMatch('characters/:characterId');
 
-  const nextDetailMatch = nextLocation ? matchPath(DETAIL_PATH, nextLocation.pathname) : null;
+  const nextDetailMatch = nextLocation
+    ? matchPath(`${import.meta.env.BASE_URL}characters/:characterId`, nextLocation.pathname)
+    : null;
   const isDetailLoading = nextDetailMatch !== null;
   const isDetailOpen = detailMatch !== null || isDetailLoading;
   const isOtherCharacter =
