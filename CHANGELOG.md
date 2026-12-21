@@ -125,3 +125,11 @@
 - **Decision & justification:** Keep the path only in `vite.config.ts` — "so as not to duplicate logic and so that the truth comes from one source" (student's own words, translated from Russian).
 - **Concepts explained:** `vite.config.ts` runs in Node; importing it from `src` pulls Vite and its plugins into the browser bundle. In unit tests it also sets the real base path as `basename`, while the tests open `/`.
 - **TODO:** Student to decide on the E2E structure and on real or mocked API data.
+
+## 2026-12-21 — Deployed site address
+
+- **Did:** The student reported that `/rs-react-setup/routing_Viktoria12007` returns 404 after a successful deploy. The assistant found that the Pages workflow publishes the module under `/rs-react-setup/routing/` (the branch name up to the first `_`) and passes this path to the build with `--base`, which overrides `base` in `vite.config.ts`. The assistant opened `/rs-react-setup/routing/` and `/routing/characters/2` in a browser. The student set `base` to `/rs-react-setup/routing/` and removed the extra slash from `baseURL`; the E2E test and all 42 unit tests pass.
+- **Options considered:** For `base` in `vite.config.ts`: keep the current value, change it to the deployed path, or remove it and rely on the workflow. Criteria: whether the local build matches the deployed one, how many places must agree on the path, what E2E tests run against.
+- **Decision & justification:** Change `base` to the deployed path — "so that the local address matches the deployed one" (student's own words, translated from Russian).
+- **Concepts explained:** Command-line `--base` has priority over the config; `import.meta.env.BASE_URL` follows the value that was really used, so the router works at the deployed path.
+- **TODO:** Student to decide on the E2E structure and on real or mocked API data, and use the correct link in the PR description.
