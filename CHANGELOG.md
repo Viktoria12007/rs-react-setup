@@ -77,3 +77,19 @@
 - **Decision & justification:** Portal — "it looks more organic" (student's own words, translated from Russian).
 - **Concepts explained:** The student explained in their own words that Vite copies the contents of `public` to the root of the build without the folder name, so `href` is `/favicon.svg`.
 - **TODO:** Student to check the icon in the browser tab.
+
+## 2026-12-21 — Splitting the catalog and access to loader data
+
+- **Did:** The student extracted `CharactersGrid` from `CharacterCatalog` and `CharacterDescription` from `DetailView`. The last branch of `ErrorBoundary` is now `h2`, which closes the heading TODO of 2026-12-20. The student moved `useLoaderData` into `CharactersGrid`, removed the `data` and `error` props, and replaced the global `location` with `useLocation()`. Type check passes; the format check fails on 4 files.
+- **Options considered:** Keep passing `data` and `error` as props, or call `useLoaderData` in `CharactersGrid`. Criteria: whether `CharacterCatalog` uses the data itself, what a unit test has to set up, how tied the component already is to the router, how visible its data dependency is. Reading: React Router docs (`useLoaderData`) via `docs/router.md`.
+- **Decision & justification:** `useLoaderData` in `CharactersGrid` — "so as not to pass unnecessary props" (student's own words, translated from Russian).
+- **Concepts explained:** `useLoaderData` returns the data of the nearest route the component is rendered in; its generic is not checked, like `as`.
+- **TODO:** Student to run `pnpm format:fix`, give a reason for keeping `searchParams` a prop, explain the difference between the global `location` and `useLocation()`, and check the loading indicator when a detail is opened for the first time. Still open: how the user closes a failed detail panel, and the offline check.
+
+## 2026-12-21 — Loading indicator when a detail is first opened
+
+- **Did:** The student checked on Slow 3G: no indicator on the first click on a character, but there is one on the second. Cause: `<Loader />` is inside the block that renders only when the current URL is already a detail URL. The student wrote the fix: `isDetailOpen` is now also true while a detail is loading, and `<aside>` got `relative min-h-64`. Type check and lint pass; the format check still fails on 4 files.
+- **Options considered:** Open the panel on click with the indicator inside, keep the panel closed and show the indicator elsewhere, or stream the detail with `<Suspense>`/`<Await>`. Criteria: when the grid shifts, whether it is clear what is loading, whether the first and second click look the same, how much code changes, what `<Outlet />` renders while the URL is still `/`. Reading: React Router docs (Pending UI, `useNavigation`, Streaming with Suspense) via `docs/router.md`.
+- **Decision & justification:** Open the panel on click with the indicator inside — the reason has been asked for and not given yet.
+- **Concepts explained:** `useMatch` reads the current URL, which changes only after the loader finishes; `navigation.location` is the destination of the pending navigation.
+- **TODO:** Student to give a one-line reason, run `pnpm format:fix`, and recheck on Slow 3G (wide and narrow window).
