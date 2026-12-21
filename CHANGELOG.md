@@ -109,3 +109,19 @@
 - **Decision & justification:** Remove line 19 — "because a more correct search for the heading inside `details()` comes later in the code" (student's own words, translated from Russian).
 - **Concepts explained:** `findByRole` needs exactly one match. "Character 22" is an `h3` both in the list card and in the detail panel, so the result depended on whether the detail had already loaded.
 - **TODO:** Student to commit the fix and push. Still open: the test for the search field after Back.
+
+## 2026-12-21 — E2E smoke test failure after adding `base`
+
+- **Did:** The student asked why `e2e/example.spec.ts` fails. The assistant found three causes: the Playwright browser is not installed locally, `import.meta.env` is undefined in the test process so `page.goto` gets `undefined`, and with `base` in `vite.config.ts` the built app shows its 404 page because the router does not know the base path. The student installed the browser, passed `basename` to `createBrowserRouter`, and moved the base path to `baseUrl` in `src/shared/consts.ts`, which the router and the E2E test both use. The built app opens the catalog and a direct detail link at the base path; the E2E test and all 42 unit tests pass. The format check fails on 3 files.
+- **Options considered:** For the E2E start URL: the full path in `baseURL` in `playwright.config.ts`, a shared constant, or a build without `base`. Criteria: how many places change with the path, whether the tested build is the deployed one, how `page.goto` combines with `baseURL`. Reading: React Router docs (`createBrowserRouter` options), Playwright docs (`baseURL`).
+- **Decision & justification:** A shared constant — the reason has been asked for and not given yet.
+- **Concepts explained:** `import.meta.env` is provided by Vite; Playwright runs the tests in Node without Vite. `base` changes the asset URLs, not the routes.
+- **TODO:** Student to run `pnpm format:fix`, give a one-line reason, and decide whether the path stays written in both `consts.ts` and `vite.config.ts`.
+
+## 2026-12-21 — One source for the base path
+
+- **Did:** The student deleted `src/shared/consts.ts` and imported `vite.config.ts` in `router.tsx`, `playwright.config.ts` and the E2E test. After that the build fails and 22 of 42 unit tests fail. The assistant found the cause: the import in `router.tsx`. The student replaced it with `import.meta.env.BASE_URL`; the build, the E2E test and all 42 unit tests pass, statement coverage 100%. The student then added a trailing slash to `baseURL` and removed the config import from the E2E test, which now opens `goto("")`, so the address comes from `baseURL`.
+- **Options considered:** The student was asked what `src` code can use instead of importing the build config, and which files may import it.
+- **Decision & justification:** Keep the path only in `vite.config.ts` — "so as not to duplicate logic and so that the truth comes from one source" (student's own words, translated from Russian).
+- **Concepts explained:** `vite.config.ts` runs in Node; importing it from `src` pulls Vite and its plugins into the browser bundle. In unit tests it also sets the real base path as `basename`, while the tests open `/`.
+- **TODO:** Student to decide on the E2E structure and on real or mocked API data.
