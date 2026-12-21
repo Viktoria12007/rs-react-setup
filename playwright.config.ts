@@ -13,6 +13,7 @@
  * ===================== /AI-COACH-RULES =====================
  */
 import { defineConfig, devices } from '@playwright/test';
+import viteConfig from './vite.config';
 
 const PORT = 4173;
 
@@ -24,7 +25,7 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   reporter: 'html',
   use: {
-    baseURL: `http://localhost:${PORT}`,
+    baseURL: `http://localhost:${PORT}${viteConfig.base}/`,
     trace: 'on-first-retry',
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
