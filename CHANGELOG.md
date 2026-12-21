@@ -93,3 +93,11 @@
 - **Decision & justification:** Open the panel on click with the indicator inside — the reason has been asked for and not given yet.
 - **Concepts explained:** `useMatch` reads the current URL, which changes only after the loader finishes; `navigation.location` is the destination of the pending navigation.
 - **TODO:** Student to give a one-line reason, run `pnpm format:fix`, and recheck on Slow 3G (wide and narrow window).
+
+## 2026-12-21 — Unit tests review
+
+- **Did:** The student wrote unit tests (6 files, 42 tests) for the loaders, routing, pagination, search, the detail view and `ErrorBoundary`, with `fetch` mocked. The assistant reviewed them: all pass, statement coverage is 91.35%, type check, lint and format check pass. Found: `src/setupTests.ts` is not used, because `vite.config.ts` loads `vitest.setup.ts`; with it connected through a temporary config all 42 tests also pass.
+- **Options considered:** For the setup file: point `setupFiles` to `src/setupTests.ts`, or move its content to `vitest.setup.ts`. Criteria: one source of setup, whether the file counts towards coverage, what is conventional in this repo. Reading: Vitest docs (`setupFiles`) via `docs/README.md`.
+- **Decision & justification:** Testing strategy: pages are tested through the real router and only `fetch` is mocked — "the main thing in the app is the link between the URL, the loaders and `Outlet`: with a mocked router the tests would check the mock, and the network is the only external and unstable part" (student's answer, translated from Russian). Setup file: the student first connected both files, then moved everything into `vitest.setup.ts`, deleted `src/setupTests.ts` and reverted `vite.config.ts` (all 42 tests pass, statement coverage 100%). Reason: "to avoid duplicate imports" (student's own words, translated from Russian).
+- **Concepts explained:** The student explained why `renderApp` imports the router dynamically after `vi.resetModules()`: `createBrowserRouter` runs once when the module loads, reads the current URL and starts the loaders, so the URL and the `fetch` mock must be set first, and the module cache must be cleared between tests.
+- **TODO:** Student to run `pnpm format:fix`, and add a test for the search field after Back.
