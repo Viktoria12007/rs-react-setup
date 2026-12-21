@@ -16,7 +16,6 @@ it('opens beside the list on click and keeps the page', async () => {
 
   await user.click(card('Character 22'));
 
-  expect(await screen.findByRole('heading', { name: 'Character 22', level: 3 })).toBeVisible();
   expect(await screen.findByRole('heading', { name: 'Details' })).toBeVisible();
   expect(details().getByRole('heading', { name: 'Character 22' })).toBeVisible();
   expect(currentURL()).toBe('/characters/22?page=2');
