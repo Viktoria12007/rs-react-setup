@@ -133,3 +133,11 @@
 - **Decision & justification:** Change `base` to the deployed path — "so that the local address matches the deployed one" (student's own words, translated from Russian).
 - **Concepts explained:** Command-line `--base` has priority over the config; `import.meta.env.BASE_URL` follows the value that was really used, so the router works at the deployed path.
 - **TODO:** Student to decide on the E2E structure and on real or mocked API data, and use the correct link in the PR description.
+
+## 2026-12-21 — Detail loading indicator broken with a base path
+
+- **Did:** The student noticed that the loader behaves wrongly on the deployed site when a card is clicked. The assistant reproduced it with a slowed API response: in a build without a base path the panel opens at once with the loader inside; in a build with `base` the loader covers the list and the panel stays closed. The student added `BASE_URL` to `DETAIL_PATH`; in a build with `base` the panel then did not open at all, while all 42 unit tests still passed. The student split the patterns: `useMatch` gets the path without the base, `matchPath` gets it with `BASE_URL`. The assistant checked both builds with slowed mocked responses: first click, another card, page change and closing all behave correctly. The format check fails on `CharactersGrid.tsx`.
+- **Options considered:** Take the base path into account in the pattern, remove it from the pathname before matching, or detect the pending detail without comparing pathnames. Criteria: whether it works with `/` and with a longer base, how many places know about the base path, how it can be tested. Reading: React Router docs (`useNavigation`, `matchPath`, `NavLink`) via `docs/router.md`.
+- **Decision & justification:** Add the base path to the pattern — the reason has been asked for and not given yet.
+- **Concepts explained:** `useLocation` and `useMatch` return paths without `basename`, while `useNavigation().location` contains the full path. Unit tests did not catch this because `BASE_URL` is `/` in Vitest.
+- **TODO:** Student to give a one-line reason, run `pnpm format:fix`, and add a test that runs with a base path.
