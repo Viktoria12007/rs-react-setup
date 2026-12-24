@@ -30,7 +30,7 @@ export default function Catalog() {
 
   return (
     <section>
-      <h1 className="mb-6 text-2xl font-bold">Catalog</h1>
+      <h2 className="mb-6 text-2xl font-bold">Catalog</h2>
       {response.status === 'loading' && <Loader />}
       {response.status === 'error' && (
         <div role="alert" className="flex flex-wrap items-center gap-4">

@@ -13,7 +13,7 @@ export default function Header({ view, onViewChange }: IHeaderProps) {
   return (
     <header className="sticky top-0 z-10 border-b border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
-        <p className="text-xl font-bold">Fake Store</p>
+        <h1 className="text-xl font-bold">Mini-shop</h1>
         <nav className="flex gap-1" aria-label="Main">
           {VIEWS.map((item) => (
             <button
