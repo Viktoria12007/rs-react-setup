@@ -12,3 +12,5 @@ export interface Product {
   category: string;
   image: string;
 }
+
+export type Theme = 'light' | 'dark';
