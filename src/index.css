@@ -1,1 +1,15 @@
 @import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  html {
+    @apply bg-slate-50 text-slate-900;
+    color-scheme: light;
+  }
+
+  html.dark {
+    @apply bg-slate-900 text-slate-100;
+    color-scheme: dark;
+  }
+}
