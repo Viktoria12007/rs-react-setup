@@ -30,7 +30,7 @@
 
 ## 2026-12-25 — Store organisation: slices pattern
 
-- **Did:** Recorded why the store is split into slices (`productSlice.ts`, `cartSlice.ts`, combined in `store/index.ts`).
+- **Did:** Recorded why the store is split into slices (`productsSlice.ts`, `cartSlice.ts`, combined in `store/index.ts`).
 - **Options considered:** The student chose the slices pattern on their own when writing the first version of the store; alternatives (one flat store, several separate stores) were not discussed beforehand. Reading: `docs/state-management.md` (Zustand Resources: slices pattern).
 - **Decision & justification:** Slices — "because I want to study a scalable Zustand architecture and get practice that is useful for commercial React projects." (translated from Russian)
 - **TODO:** Still open: request cancellation and repeated loading of products.
