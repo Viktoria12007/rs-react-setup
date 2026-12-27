@@ -1,10 +1,6 @@
 import type { StateCreator } from 'zustand/vanilla';
 
-export type ResponseState<T> =
-  | { status: 'idle' }
-  | { status: 'loading' }
-  | { status: 'success'; data: T }
-  | { status: 'error'; error: unknown };
+export type Status = 'idle' | 'loading' | 'success' | 'error';
 
 export interface Product {
   id: number;
@@ -23,11 +19,13 @@ export type Theme = 'light' | 'dark';
 
 export interface ProductsSlice {
   products: Product[];
-  setProducts: (products: Product[]) => void;
+  status: Status;
+  error: unknown | null;
+  loadProducts: () => Promise<void>;
 }
 
 export interface CartItem {
-  product: Product;
+  productId: number;
   quantity: number;
 }
 
