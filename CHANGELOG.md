@@ -34,3 +34,26 @@
 - **Options considered:** The student chose the slices pattern on their own when writing the first version of the store; alternatives (one flat store, several separate stores) were not discussed beforehand. Reading: `docs/state-management.md` (Zustand Resources: slices pattern).
 - **Decision & justification:** Slices — "because I want to study a scalable Zustand architecture and get practice that is useful for commercial React projects." (translated from Russian)
 - **TODO:** Still open: request cancellation and repeated loading of products.
+
+## 2026-12-27 — Request cancellation when leaving the catalog
+
+- **Did:** Found the cause of the crash (an effect loop: `loadProducts` puts a new `AbortController` into the store, `Catalog` subscribes to it and lists it in the effect dependencies). The student chose the new behaviour and will fix the code.
+- **Options considered:** Let the request finish vs abort it and reset the status. Criteria: who else waits for the products, whether the status can get stuck on `loading`, where the `AbortController` would live.
+- **Decision & justification:** Do not abort the request when leaving the catalog; keep only `loadProducts` in the effect dependencies — "because the cart needs the products too." (translated from Russian)
+- **Concepts explained:** Effect dependencies and update loops; reading state with `get()` before `set()` returns the old value; Vite does not check types.
+- **TODO:** Fix the loop; decide what `loadProducts` does when a request is already running or products are already loaded; move `CartList` and `CartRow` to `productId`.
+
+## 2026-12-27 — Repeated loading of products
+
+- **Did:** Chose what `loadProducts` does when products are already loaded; the student writes the guard next.
+- **Options considered:** Skip the request vs load again on every return to the catalog. Criteria: how fresh prices must be, number of requests, whether the loader covers the screen each time.
+- **Decision & justification:** Do not send a request when the status is `success` — "the price at the moment the page loads is enough." (translated from Russian)
+- **Follow-up:** The student also chose: `loading` — do not send, `error` — send (no reason given). `idle` was not discussed; the student's code sends the request.
+- **TODO:** None. Guard written and `controller` removed by the student. The student decided to keep the paired `set` calls separate (no reason given).
+
+## 2026-12-27 — Cart persistence
+
+- **Did:** Chose how the cart is saved to `localStorage`; the student writes the code next.
+- **Options considered:** Zustand `persist` middleware vs a manual store subscription vs a custom hook. Criteria: where the sync logic lives, rehydration on load, saving only the cart, testing and reset. Reading: `docs/state-management.md` (Zustand Resources, `persist` docs).
+- **Decision & justification:** The `persist` middleware — "because it is built into Zustand." Only `cart` will be saved. (translated from Russian)
+- **TODO:** Decide what the cart shows when it is restored but products are not loaded.
