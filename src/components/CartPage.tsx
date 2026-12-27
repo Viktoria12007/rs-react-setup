@@ -1,18 +1,19 @@
 import CartList from './CartList.tsx';
 import { formatPrice } from '../shared/functions.ts';
 import { useAppStore } from '../store';
-import { selectTotalPrice } from '../store/cartSlice.ts';
+import { selectHasItems, selectTotalPrice } from '../store/cartSlice.ts';
 
 export default function CartPage() {
-  const hasItems = useAppStore((state) => state.cart.length > 0);
+  const hasItems = useAppStore(selectHasItems);
   const clearCart = useAppStore((state) => state.clearCart);
   const totalPrice = useAppStore(selectTotalPrice);
+  const status = useAppStore((state) => state.status);
 
   return (
     <section className="mx-auto max-w-3xl">
       <h1 className="mb-6 text-2xl font-bold">Cart</h1>
       <CartList />
-      {hasItems && (
+      {hasItems && status === 'success' && (
         <div className="flex items-center justify-between border-t border-slate-300 pt-4 dark:border-slate-600">
           <button
             type="button"

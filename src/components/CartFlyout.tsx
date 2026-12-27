@@ -2,7 +2,7 @@ import { formatPrice } from '../shared/functions.ts';
 import { useState } from 'react';
 import { useAppStore } from '../store';
 import CartList from './CartList.tsx';
-import { selectTotalPrice } from '../store/cartSlice.ts';
+import { selectHasItems, selectTotalPrice } from '../store/cartSlice.ts';
 
 export default function CartFlyout() {
   const [isOpen, setIsOpen] = useState(false);
@@ -10,6 +10,8 @@ export default function CartFlyout() {
   const totalCount = useAppStore((state) =>
     state.cart.reduce((acc, item) => acc + item.quantity, 0),
   );
+  const status = useAppStore((state) => state.status);
+  const hasItems = useAppStore(selectHasItems);
 
   return (
     <aside
@@ -28,10 +30,16 @@ export default function CartFlyout() {
         onClick={() => setIsOpen(!isOpen)}
         className="flex w-full cursor-pointer items-center justify-between gap-4 bg-indigo-600 px-4 py-3 font-medium text-white hover:bg-indigo-700"
       >
-        <span>
-          🛒 {totalCount} {totalCount === 1 ? 'item' : 'items'}
-        </span>
-        <span className="tabular-nums">{formatPrice(totalPrice)}</span>
+        {hasItems && (status === 'loading' || status === 'idle') && <span>Cart is loading...</span>}
+        {hasItems && status === 'error' && <span>Could not load the cart</span>}
+        {(!hasItems || status === 'success') && (
+          <>
+            <span>
+              🛒 {totalCount} {totalCount === 1 ? 'item' : 'items'}
+            </span>
+            <span className="tabular-nums">{formatPrice(totalPrice)}</span>
+          </>
+        )}
         <span aria-hidden="true">{isOpen ? '▼' : '▲'}</span>
       </button>
     </aside>
