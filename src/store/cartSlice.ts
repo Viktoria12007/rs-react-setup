@@ -5,7 +5,7 @@ export const createCartSlice: SliceCreator<CartSlice> = (set) => ({
   addItem: (product) =>
     set((state) => {
       const isExist = state.cart.find((item) => item.productId === product.id);
-      if (isExist) return { cart: [...state.cart] };
+      if (isExist) return state;
       return { cart: [...state.cart, { productId: product.id, quantity: 1 }] };
     }),
   removeItem: (productId) =>
