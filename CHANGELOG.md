@@ -53,7 +53,42 @@
 
 ## 2026-12-27 — Cart persistence
 
-- **Did:** Chose how the cart is saved to `localStorage`; the student writes the code next.
+- **Did:** Chose how the cart is saved to `localStorage`; the student added `persist` with `partialize` (only `cart`) in `store/index.ts`. The student also added the `devtools` middleware — "I need it for debugging." (translated from Russian)
 - **Options considered:** Zustand `persist` middleware vs a manual store subscription vs a custom hook. Criteria: where the sync logic lives, rehydration on load, saving only the cart, testing and reset. Reading: `docs/state-management.md` (Zustand Resources, `persist` docs).
 - **Decision & justification:** The `persist` middleware — "because it is built into Zustand." Only `cart` will be saved. (translated from Russian)
-- **TODO:** Decide what the cart shows when it is restored but products are not loaded.
+- **TODO:** None.
+
+## 2026-12-27 — Cart while products are not loaded
+
+- **Did:** Chose what the cart shows when it is restored from `localStorage` but the products are missing; the student writes the code next.
+- **Options considered:** Loading state and an error with "Try again" vs placeholder rows with quantity only vs leaving an empty list. Criteria: whether the user understands the cart is not lost, whether they can recover without leaving the cart, how it fits both the page and the flyout, code reuse with `Catalog`.
+- **Decision & justification:** A loading state and an error with "Try again" — "better than an empty list because it gives the user more information." (translated from Russian)
+- **Follow-up:** The student hides the totals until the products are loaded; the flyout button shows "Loading..." or a retry text instead of the count and total.
+- **TODO:** Rework the flyout button (see the next entries).
+
+## 2026-12-27 — Shared error block
+
+- **Did:** Chose how `Catalog` and the cart show a loading error; the student writes the component next.
+- **Options considered:** Copy the markup from `Catalog` vs extract a shared component. Criteria: how many places to edit when the text changes, which props the component needs.
+- **Decision & justification:** Extract a shared component — "so as not to duplicate code." (translated from Russian)
+- **Follow-up:** The student wrote `ErrorMessage` with `message` and `action` props and used it in `Catalog` and `CartList` (no reason given for the props).
+- **TODO:** None.
+
+## 2026-12-27 — Flyout button behaviour
+
+- **Did:** Chose what the flyout button does while products are loading or failed to load; the student reworks `CartFlyout` next.
+- **Options considered:** The button always opens the panel and `CartList` shows loading and errors vs keeping the retry on the button with separate attributes per state. Criteria: number of conditions in `CartFlyout`, what a screen reader announces, where logic is repeated.
+- **Decision & justification:** The button always opens the panel — "so as not to duplicate the logic from `CartList`." (translated from Russian)
+- **Concepts explained:** `aria-expanded` must match what the button does; the item count does not depend on the products.
+- **Follow-up:** Loading inside the panel: compact text in `CartList` instead of the full-screen `Loader`. Reason: "compact text looks better." (translated from Russian)
+- **Follow-up:** The student decided to leave `CartFlyout` as it is (no reason given): the item count stays hidden while products are loading or failed to load, and `CartList` is rendered without the `flyout` prop, so the panel shows the full-screen `Loader`, not the compact text.
+- **TODO:** None. Done by the student: `addItem` returns the same state when the item already exists.
+
+## 2026-12-27 — Context vs store (rationale, Feature 6)
+
+- **Did:** The student wrote a first draft of the rationale for Feature 6; one statement about Context re-renders was corrected and the conclusion was added.
+- **Options considered:** Context vs store for the theme and the cart. Criteria: how often the value changes, how many components read it, selective subscription. Reading: `docs/context-api.md` (Understanding Context API).
+- **Decision & justification:** Draft, in the student's words: the theme changes less often than the cart; with a store selector only the components that use the changed field re-render; if the cart were in Context, pressing "+" would re-render all catalog cards. (translated from Russian)
+- **Follow-up:** The student corrected the statement: when the theme changes, "only the components that call `useTheme` re-render." (translated from Russian)
+- **Conclusion (student):** "The theme is in Context because Feature 5 requires it, the theme changes less often, and there is no selective subscription. The cart is in the store because Feature 3 requires it, the cart changes more often, and there is selective subscription." (translated from Russian)
+- **TODO:** None.
