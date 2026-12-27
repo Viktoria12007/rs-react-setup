@@ -9,7 +9,7 @@ export default function CartList() {
   return (
     <ul className="divide-y divide-slate-200 dark:divide-slate-700">
       {items.map((item) => (
-        <CartRow key={item.product.id} item={item} />
+        <CartRow key={item.productId} item={item} />
       ))}
     </ul>
   );

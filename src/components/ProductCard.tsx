@@ -10,7 +10,7 @@ interface IProductCardProps {
 export default function ProductCard({ product }: IProductCardProps) {
   const addItem = useAppStore((state) => state.addItem);
   const quantity = useAppStore((state) => {
-    const itemQuantity = state.cart.find((item) => item.product.id === product.id)?.quantity;
+    const itemQuantity = state.cart.find((item) => item.productId === product.id)?.quantity;
     return itemQuantity ?? 0;
   });
 

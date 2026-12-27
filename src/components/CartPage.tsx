@@ -1,13 +1,12 @@
 import CartList from './CartList.tsx';
 import { formatPrice } from '../shared/functions.ts';
 import { useAppStore } from '../store';
+import { selectTotalPrice } from '../store/cartSlice.ts';
 
 export default function CartPage() {
   const hasItems = useAppStore((state) => state.cart.length > 0);
   const clearCart = useAppStore((state) => state.clearCart);
-  const totalPrice = useAppStore((state) =>
-    state.cart.reduce((acc, item) => acc + item.product.price * item.quantity, 0),
-  );
+  const totalPrice = useAppStore(selectTotalPrice);
 
   return (
     <section className="mx-auto max-w-3xl">

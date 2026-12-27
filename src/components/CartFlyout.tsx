@@ -2,12 +2,11 @@ import { formatPrice } from '../shared/functions.ts';
 import { useState } from 'react';
 import { useAppStore } from '../store';
 import CartList from './CartList.tsx';
+import { selectTotalPrice } from '../store/cartSlice.ts';
 
 export default function CartFlyout() {
   const [isOpen, setIsOpen] = useState(false);
-  const totalPrice = useAppStore((state) =>
-    state.cart.reduce((acc, item) => acc + item.product.price * item.quantity, 0),
-  );
+  const totalPrice = useAppStore(selectTotalPrice);
   const totalCount = useAppStore((state) =>
     state.cart.reduce((acc, item) => acc + item.quantity, 0),
   );
