@@ -35,3 +35,7 @@ export function selectTotalPrice({ cart, products }: StoreState) {
     return acc + product.price * item.quantity;
   }, 0);
 }
+
+export function selectHasItems({ cart }: StoreState) {
+  return cart.length > 0;
+}
