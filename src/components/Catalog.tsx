@@ -1,38 +1,22 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { getProducts } from '../api/api.ts';
-import type { Product, ResponseState } from '../types/types.ts';
+import { useEffect } from 'react';
 import Loader from './Loader.tsx';
 import ProductCard from './ProductCard.tsx';
+import { useAppStore } from '../store';
 
 export default function Catalog() {
-  const [response, setResponse] = useState<ResponseState<Product[]>>({ status: 'loading' });
-  const controller = useRef<AbortController | null>(null);
-
-  const loadProducts = useCallback(() => {
-    controller.current = new AbortController();
-
-    getProducts(controller.current.signal).then(
-      (result) => {
-        if (controller.current?.signal.aborted) return;
-        setResponse({ status: 'success', data: result });
-      },
-      (error: unknown) => {
-        if (controller.current?.signal.aborted) return;
-        setResponse({ status: 'error', error });
-      },
-    );
-  }, []);
+  const loadProducts = useAppStore((state) => state.loadProducts);
+  const status = useAppStore((state) => state.status);
+  const products = useAppStore((state) => state.products);
 
   useEffect(() => {
-    loadProducts();
-    return () => controller.current?.abort();
+    void loadProducts();
   }, [loadProducts]);
 
   return (
     <section>
       <h2 className="mb-6 text-2xl font-bold">Catalog</h2>
-      {response.status === 'loading' && <Loader />}
-      {response.status === 'error' && (
+      {status === 'loading' && <Loader />}
+      {status === 'error' && (
         <div role="alert" className="flex flex-wrap items-center gap-4">
           <p>Could not load the products.</p>
           <button
@@ -44,9 +28,9 @@ export default function Catalog() {
           </button>
         </div>
       )}
-      {response.status === 'success' && (
+      {status === 'success' && (
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {response.data.map((product) => (
+          {products.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
         </ul>
