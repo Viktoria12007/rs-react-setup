@@ -1,19 +1,24 @@
-import type { CartSlice, SliceCreator } from '../types/types.ts';
+import type { CartSlice, SliceCreator, StoreState } from '../types/types.ts';
 
 export const createCartSlice: SliceCreator<CartSlice> = (set) => ({
   cart: [],
-  addItem: (product) => set((state) => ({ cart: [...state.cart, { product, quantity: 1 }] })),
+  addItem: (product) =>
+    set((state) => {
+      const isExist = state.cart.find((item) => item.productId === product.id);
+      if (isExist) return { cart: [...state.cart] };
+      return { cart: [...state.cart, { productId: product.id, quantity: 1 }] };
+    }),
   removeItem: (productId) =>
-    set((state) => ({ cart: state.cart.filter((item) => item.product.id !== productId) })),
+    set((state) => ({ cart: state.cart.filter((item) => item.productId !== productId) })),
   setQuantity: (productId, quantity) =>
     set((state) => {
       return quantity <= 0
-        ? { cart: state.cart.filter((item) => item.product.id !== productId) }
+        ? { cart: state.cart.filter((item) => item.productId !== productId) }
         : {
             cart: state.cart.map((item) =>
-              item.product.id === productId
+              item.productId === productId
                 ? {
-                    product: item.product,
+                    productId: item.productId,
                     quantity: quantity,
                   }
                 : item,
@@ -22,3 +27,11 @@ export const createCartSlice: SliceCreator<CartSlice> = (set) => ({
     }),
   clearCart: () => set(() => ({ cart: [] })),
 });
+
+export function selectTotalPrice({ cart, products }: StoreState) {
+  return cart.reduce((acc, item) => {
+    const product = products.find((_item) => _item.id === item.productId);
+    if (!product) return acc;
+    return acc + product.price * item.quantity;
+  }, 0);
+}
