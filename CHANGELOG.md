@@ -92,3 +92,17 @@
 - **Follow-up:** The student corrected the statement: when the theme changes, "only the components that call `useTheme` re-render." (translated from Russian)
 - **Conclusion (student):** "The theme is in Context because Feature 5 requires it, the theme changes less often, and there is no selective subscription. The cart is in the store because Feature 3 requires it, the cart changes more often, and there is selective subscription." (translated from Russian)
 - **TODO:** None.
+
+## 2026-12-28 — Unit testing strategy
+
+- **Did:** The student wrote unit tests for the store, components and theme context (40 tests, all passing; statements 100%, branches 98.59%). The tests were reviewed; the student makes the fixes.
+- **Options considered:** The student chose the approach on their own when writing the tests; it was discussed afterwards. Testing logic through the store vs through components; replacing `fetch` vs `getProducts`. Criteria: what breaks a test on refactoring, which code really runs, how clear the cause of a failure is. Reading: `docs/README.md` (Vitest and RTL links).
+- **Decision & justification:** (translated from Russian)
+  - Store vs components: "I check rules and calculations through the store, and what the user sees and presses through components." Cases such as `quantity = -1` or a product missing from the catalog "are hard or impossible to reproduce through the interface", while a store test will not show that the "+" button calls the right action and the screen updates.
+  - Network: replace `fetch` — "because it is the boundary of the application: everything before it runs for real." If the `response.ok` check is removed, the status 500 test fails; with `getProducts` replaced it would not notice. "If the API grows, I would write separate tests for it."
+- **Concepts explained:** A test can pass without protecting the behaviour (same value before and after the action); breaking the code on purpose to check that a test fails.
+- **Follow-up:** The student fixed the `require-await` lint warning in `helpers.ts`; lint is clean and all 40 tests pass.
+- **Follow-up:** The student strengthened the "does not add the same product twice" test: the quantity is set to 5 before the second `addItem`, so a reset to 1 would be noticed.
+- **Follow-up:** The student decided not to add a check of the flyout after navigation to `App.test.tsx` (no reason given), so the unit tests do not cover this part of Feature 4.
+- **Follow-up:** The student decided to leave "clears the cart" outside `describe('CartPage')` and to keep `aria-label="CartPage summary"` in `CartFlyout` (no reason given).
+- **TODO:** None.
