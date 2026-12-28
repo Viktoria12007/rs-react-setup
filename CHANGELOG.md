@@ -106,3 +106,43 @@
 - **Follow-up:** The student decided not to add a check of the flyout after navigation to `App.test.tsx` (no reason given), so the unit tests do not cover this part of Feature 4.
 - **Follow-up:** The student decided to leave "clears the cart" outside `describe('CartPage')` and to keep `aria-label="CartPage summary"` in `CartFlyout` (no reason given).
 - **TODO:** None.
+
+## 2026-12-28 — E2E: network
+
+- **Did:** Chose how the E2E tests handle the products API; no specs written yet.
+- **Options considered:** Replace the API with `page.route` vs call the real FakeStore API. Criteria: reliability in CI, whether exact totals can be checked, what the test proves. Reading: Playwright docs, Mock APIs.
+- **Decision & justification:** Replace the API with `page.route` — "so that the tests do not depend on someone else's server." (translated from Russian)
+- **TODO:** None.
+
+## 2026-12-28 — E2E: journeys
+
+- **Did:** Chose the journeys to cover: add to cart, change quantity, the cart persists across navigation, theme toggle. No specs written yet.
+- **Options considered:** Only the four journeys from the task vs also reload, loading error with "Try again", removing a product and clearing the cart. Criteria: what unit tests already cover, what a real browser adds, what the user loses if it breaks, the cost of a slow test. Reading: `docs/TASK.md` (Feature 9).
+- **Decision & justification:** Only the four journeys from the task — "I consider the four journeys from the task sufficient." (translated from Russian)
+- **TODO:** None.
+
+## 2026-12-28 — E2E: organisation of the specs
+
+- **Did:** Chose where the locators and the API replacement live; the student writes the first spec next.
+- **Options considered:** Locators directly in the tests vs a page object; `page.route` in `beforeEach` vs a shared function vs each test. Criteria: how many locators repeat, how many places to edit when a label changes, how easy a test is to read on its own. Reading: Playwright docs, Page object models and Locators.
+- **Decision & justification:** (translated from Russian)
+  - Locators directly in the tests — "so that a test reads without going to another file: `getByRole('button', { name: 'Dark theme' })` already says what the user presses." A page object "is convenient when there are many screens and tests. Here it is an extra layer."
+  - `page.route` in `beforeEach`; "what repeats or is long to write" goes to `fixtures.ts`.
+- **TODO:** Write the "add to cart" spec.
+
+## 2026-12-28 — E2E specs written
+
+- **Did:** The student wrote the specs: add to cart, change quantity, cart across navigation, cart after reload (`cart.spec.ts`) and theme toggle (`theme.spec.ts`). Repeated locators and the API replacement are in `fixtures.ts`. All 6 E2E tests, including the starter smoke test, pass against the built app.
+- **Options considered:** See the three E2E entries above.
+- **Decision & justification:** Follows the logged choices, with one change: the reload journey was added after the student had chosen only the four from the task. Reason: "to check that the cart is saved in `localStorage`." (translated from Russian)
+- **Concepts explained:** `toContainText` looks for a part of the text, so `'1'` also matches `'10'`.
+- **Follow-up:** The student removed `example.spec.ts` and made the quantity checks exact (`getByText` with `exact: true`). All 5 E2E tests pass.
+- **Concepts explained:** The student explained CORS in their own words: the page and the API have different origins, so the browser gives the response to the page only with a suitable `access-control-allow-origin` header; the real server sends it, the replaced response is built by the test.
+- **TODO:** Deploy the app and open the Pull Request.
+
+## 2026-12-28 — Deployment
+
+- **Did:** Chose where to deploy the app. The app is already on GitHub Pages: a workflow in `main` saves the builds of all tasks in the `pages-builds` branch. The published build is from commit `5c0ce2f`, before the E2E specs.
+- **Options considered:** GitHub Pages vs Netlify or Vercel. Criteria: whether `base` fits the address, how other tasks from the same repository will be placed, existing accounts and experience. Reading: Vite docs, Deploying a Static Site.
+- **Decision & justification:** GitHub Pages — "`base` is already set up for it." (translated from Russian)
+- **TODO:** Commit and push the E2E specs; check the published app; open the Pull Request into `state-management` with the link.
